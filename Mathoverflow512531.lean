@@ -216,7 +216,7 @@ open AlgebraicGeometry CategoryTheory in
 /-- Tensor product of two `O_X`-modules `L` and `M` on a scheme `X`. -/
 noncomputable def tensorSheaf {X : Scheme.{u}} (L M : X.Modules) : X.Modules :=
   (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj
-    (PresheafOfModules.Monoidal.tensorObj (R := X.presheaf) L.val M.val)
+    (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := X.presheaf) L.val M.val)
 
 open AlgebraicGeometry CategoryTheory in
 /-- The `m`-th tensor power `L^{\otimes m}` of an `O_X`-module `L` (`L^{\otimes 0} = O_X`). -/
@@ -918,8 +918,9 @@ private noncomputable def sheafifyIso {X : Scheme.{u}} (P : X.PresheafOfModules)
 private noncomputable def tensorSheafCongr {X : Scheme.{u}} {L₁ L₂ M₁ M₂ : X.Modules}
     (eL : L₁ ≅ L₂) (eM : M₁ ≅ M₂) : tensorSheaf L₁ M₁ ≅ tensorSheaf L₂ M₂ :=
   have h {A B D E : X.Modules} {a : A ⟶ B} {b : B ⟶ A} {c : D ⟶ E} {d : E ⟶ D}
-      (h1 : a ≫ b = 𝟙 A) (h2 : c ≫ d = 𝟙 D) : PresheafOfModules.Monoidal.tensorHom a.val c.val ≫
-        PresheafOfModules.Monoidal.tensorHom b.val d.val = 𝟙 _ := by
+      (h1 : a ≫ b = 𝟙 A) (h2 : c ≫ d = 𝟙 D) :
+        PresheafOfModulesOfCommRing.Monoidal.tensorHom a.val c.val ≫
+        PresheafOfModulesOfCommRing.Monoidal.tensorHom b.val d.val = 𝟙 _ := by
     ext1 W; exact ModuleCat.MonoidalCategory.tensor_ext fun x y => congrArg₂ (TensorProduct.tmul _)
       (ConcreteCategory.congr_hom (congrArg (fun g => g.val.app W) h1) x)
       (ConcreteCategory.congr_hom (congrArg (fun g => g.val.app W) h2) y)
@@ -978,7 +979,7 @@ private noncomputable def CocycleData.tensorIso {X : Scheme.{u}} {ι₁ ι₂ : 
         C₂.isSec_le (V := V) s₂.2 inf_le_left
           (inf_le_right.trans (inf_le_left.trans inf_le_right))
           (inf_le_right.trans (inf_le_right.trans inf_le_right))]; ring⟩
-  let φ₀ : PresheafOfModules.Monoidal.tensorObj C₁.sheaf.val C₂.sheaf.val ⟶
+  let φ₀ : PresheafOfModulesOfCommRing.Monoidal.tensorObj C₁.sheaf.val C₂.sheaf.val ⟶
       (C₁.mul C₂).sheaf.val :=
     { app := fun W => ModuleCat.MonoidalCategory.tensorLift
         (fun s₁ s₂ => show (C₁.mul C₂).sheaf.val.obj W from

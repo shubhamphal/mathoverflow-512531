@@ -6,6 +6,7 @@ public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 @[expose] public section
+set_option maxSynthPendingDepth 3
 
 namespace Mathoverflow512531
 
@@ -144,7 +145,7 @@ def IsInvertibleSheaf {X : Scheme.{u}} (L : X.Modules) : Prop :=
 open AlgebraicGeometry CategoryTheory in
 noncomputable def tensorSheaf {X : Scheme.{u}} (L M : X.Modules) : X.Modules :=
   (PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)).obj
-    (PresheafOfModules.Monoidal.tensorObj (R := X.presheaf) L.val M.val)
+    (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := X.presheaf) L.val M.val)
 
 open AlgebraicGeometry CategoryTheory in
 noncomputable def tensorPower {X : Scheme.{u}} (L : X.Modules) : ℕ → X.Modules
