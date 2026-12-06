@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import Mathlib.Data.Rat.Floor
 
 @[expose] public section
 
@@ -6692,7 +6693,7 @@ theorem isVeryAmpleDilate_of_ge {d : ℕ} (P : LatticePolytope d) {m : ℕ}
   obtain ⟨S, w, hSP, hwp, hli, hys⟩ := cone_caratheodory P.pts v y hy
   have hcard : S.card ≤ d := by
     simpa [Module.finrank_fin_fun] using hli.fintype_card_le_finrank
-  let zf : Fin d → ℤ := ∑ u ∈ S, (Int.floor (w u)).toNat • (u - v)
+  let zf : Fin d → ℤ := ∑ u ∈ S, ⌊w u⌋.toNat • (u - v)
   let y₀ : Fin d → ℤ := y - zf
   let f₀ : (Fin d → ℤ) → ℚ := fun u => w u - ⌊w u⌋.toNat
   have hf₀ : ∀ u ∈ S, 0 ≤ f₀ u ∧ f₀ u < 1 := fun u hu => by
@@ -7195,7 +7196,7 @@ theorem polytopeVeryAmpleSemigroup_terminalLatticeSimplex {d c : ℕ}
         (∑ u ∈ P.pts, g u) ≤ c →
         (∀ i, (z i : ℚ) = ∑ u ∈ P.pts, g u * ((u i - v i : ℤ) : ℚ)) → z ∈ M := fun z g h0 hl hi =>
       AddSubmonoid.subset_closure ((memDilate_shift_iff P hv.1 c z).mpr ⟨g, h0, hl, hi⟩)
-    let zf : Fin d → ℤ := ∑ u ∈ P.pts, (Int.floor (w u)).toNat • (u - v)
+    let zf : Fin d → ℤ := ∑ u ∈ P.pts, ⌊w u⌋.toNat • (u - v)
     have hzf : zf ∈ M := M.sum_mem fun u hu => M.nsmul_mem
       (hgen (u - v) (fun t => if t = u then 1 else 0) (fun _ _ => by split_ifs <;> norm_num)
         (by simp only [Finset.sum_ite_eq', hu, if_true]; exact_mod_cast hcp)
