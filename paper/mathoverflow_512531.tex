@@ -1,0 +1,826 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{placeins}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\urlstyle{same}
+\DeclareRobustCommand{\leandecl}[1]{\texttt{\frenchspacing #1}}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Numerical Semigroups of Very Ample Multiples]{Realization of Every Numerical Semigroup by Very Ample Multiples of an Ample Divisor}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 14C20, 20M14; Secondary 14H20, 14M25, 52B20}
+\keywords{Very ample invertible sheaf, ample divisor, numerical semigroup, Ap\'ery set, rational monomial curve, lattice polytope, toric variety}
+
+\begin{document}
+
+\begin{abstract}
+Let $X$ be an integral proper scheme over a field $k$ and let $\mathcal{L}$ be an ample invertible $\mathcal{O}_X$-module on $X$. The set $S_{\mathrm{va}}(X, \mathcal{L})$ consisting of $0$ together with all positive integers $m$ for which $\mathcal{L}^{\otimes m}$ is very ample over $k$ is a numerical semigroup: it contains $0$, is closed under addition, and has finite complement in $\mathbb{N}$. Answering all four questions posed by Tuong Le on MathOverflow (Question 512531), we prove that over every field $k$, regardless of characteristic or cardinality, a subset $S \subseteq \mathbb{N}$ arises as $S_{\mathrm{va}}(X, \mathcal{L})$ for an ample invertible sheaf $\mathcal{L}$ on an integral projective scheme $X$ over $k$ if and only if $S$ is a numerical semigroup. In fact, every numerical semigroup $S$ is realized simultaneously as the very ample semigroup $S_{\mathrm{va}}(X, \mathcal{L})$ and the finitely globally generated semigroup $S_{\mathrm{gg}}(X, \mathcal{L})$ on a one-dimensional integral projective rational monomial curve $X$ over $k$ equipped with a $k$-rational point and obtained by gluing an affine line to a single affine monomial cusp along the multiplicative group, via an explicit two-scale mixed-radix encoding of the Ap\'ery set of $S$. Consequently no algebraic constraint such as symmetry restricts $S_{\mathrm{va}}(X, \mathcal{L})$, the class of realizable semigroups is independent of the base field and of the dimension $d \ge 1$ (via external tensor products with $\mathcal{O}(1)$ on $\mathbb{P}^{d-1}_k$), and low-degree polarized pinched monomial curves exhibit strict three-way separation $S_{\mathrm{va}} \subsetneq S_{\mathrm{gg}} \subsetneq S_{\mathrm{eff}}$, including realization of $\langle 2, 5 \rangle$ in minimal degree $2$ on the cuspidal plane quartic and simultaneous realization $S_{\mathrm{va}} = S_{\mathrm{gg}} = \langle 2, 5 \rangle$ in minimal single-cusp degree $5$. By contrast, for polarized normal projective toric varieties of dimension $d$, corresponding to full-dimensional lattice polytopes in $\mathbb{Z}^d$, we prove that the realizable very ample semigroups are precisely the ordinary numerical semigroups $\{0\} \cup \mathbb{Z}_{\ge c}$ with $1 \le c \le \max(1, d - 1)$, with every such threshold attained by an explicit empty terminal lattice simplex. All scheme-theoretic and combinatorial results are formally verified in Lean with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:1}
+
+\subsection{Context and Tuong Le's questions}\label{subsec:1.1}
+
+Let $k$ be a field, let $p : X \to \mathrm{Spec}\, k$ be an integral proper morphism of schemes, and let $\mathcal{L}$ be an invertible $\mathcal{O}_X$-module on $X$ that is ample over $k$ in the sense that $\mathcal{L}^{\otimes m_0}$ is very ample over $k$ for some integer $m_0 \ge 1$ (so $X$ is projective over $k$) \cite{Grothendieck1961,Hartshorne1977}. To the polarized pair $(X, \mathcal{L})$ one attaches three nested subsets of $\mathbb{N}$ measuring the asymptotic onset of positivity along the ray of tensor powers $\mathcal{L}^{\otimes m}$:
+
+\begin{equation}\label{eq:1}
+S_{\mathrm{va}}(X, \mathcal{L}) = \{0\} \cup \{m \in \mathbb{N} : m \ge 1 \text{ and } \mathcal{L}^{\otimes m} \text{ is very ample over } k\},
+\end{equation}
+
+\begin{equation}\label{eq:2}
+S_{\mathrm{gg}}(X, \mathcal{L}) = \{0\} \cup \{m \in \mathbb{N} : m \ge 1 \text{ and } \mathcal{L}^{\otimes m} \text{ is finitely globally generated}\},
+\end{equation}
+
+\begin{equation}\label{eq:3}
+S_{\mathrm{eff}}(X, \mathcal{L}) = \{0\} \cup \{m \in \mathbb{N} : m \ge 1 \text{ and } H^0(X, \mathcal{L}^{\otimes m}) \ne 0\}.
+\end{equation}
+
+The effective semigroup $S_{\mathrm{eff}}(X, \mathcal{L})$ is the classical semigroup $N(X, L)$ of a line bundle studied in Lazarsfeld \cite{Lazarsfeld2004} (Section~\ref{subsec:2.1}.A). For ample $\mathcal{L}$, standard properties of Segre embeddings and Serre's asymptotic global-generation theorem imply that both $S_{\mathrm{va}}(X, \mathcal{L})$ and $S_{\mathrm{gg}}(X, \mathcal{L})$ are \emph{numerical semigroups} \cite{RosalesGarciaSanchez2009}: subsets $S \subseteq \mathbb{N}$ satisfying $0 \in S$, $a + b \in S$ for all $a, b \in S$, and $\mathrm{card}(\mathbb{N} \setminus S) < \infty$. Here a numerical semigroup $S$ is called \emph{ordinary} (or a \emph{half-line semigroup}) if $S = \{0\} \cup \mathbb{Z}_{\ge c}$ for some integer $c \ge 1$ (with $c = 1$ giving $S = \mathbb{N}$); the \emph{multiplicity} of $S \ne \{0\}$ is $m(S) = \min(S \setminus \{0\})$, its \emph{genus} is $g(S) = \mathrm{card}(\mathbb{N} \setminus S)$, its \emph{conductor} is the least integer $c(S) \ge 0$ with $\mathbb{Z}_{\ge c(S)} \subseteq S$, its \emph{Frobenius number} is $F(S) = c(S) - 1$ (equal to $-1$ when $S = \mathbb{N}$ and $\max(\mathbb{N} \setminus S)$ otherwise), and $S$ is \emph{symmetric} if for every $z \in \mathbb{Z}$ one has $z \in S$ if and only if $F(S) - z \notin S$, or equivalently $2 g(S) = F(S) + 1$ \cite[Chapters 1 and 3]{RosalesGarciaSanchez2009}.
+
+In familiar geometric settings, $S_{\mathrm{va}}(X, \mathcal{L})$ is severely constrained. On projective spaces $(\mathbb{P}^n_k, \mathcal{O}(1))$, smooth projective toric varieties \cite{Ewald1996}, and polarized normal projective toric curves and surfaces, $S_{\mathrm{va}}(X, \mathcal{L}) = \mathbb{N}$. On an abelian variety $A$ with an ample line bundle $\mathcal{L}$, Lefschetz's theorem shows that $\mathcal{L}^{\otimes m}$ is very ample for every $m \ge 3$ (Theorem~4.5.1 of \cite{BirkenhakeLange2004}), forcing $S_{\mathrm{va}}(A, \mathcal{L})$ to be one of the three ordinary semigroups $\mathbb{N}$, $\{0\} \cup \mathbb{Z}_{\ge 2}$, or $\{0\} \cup \mathbb{Z}_{\ge 3}$, as observed by cll in a comment on \cite{Le2026}. On smooth projective curves of genus $g \le 2$, every ample line bundle again has an ordinary very ample semigroup (see Subsection 1.3), while higher-dimensional polarized normal projective toric varieties satisfy the uniform very-ampleness threshold $m \ge \max(1, d - 1)$ of Ewald and Wessels \cite{EwaldWessels1991}.
+
+Motivated by these restrictions, Tuong Le posed the following four questions on MathOverflow on June 22, 2026 \cite{Le2026}:
+
+\begin{enumerate}
+
+\item Which numerical semigroups can be realized as $S_{\mathrm{va}}(X, \mathcal{L})$ for an ample divisor (or ample invertible sheaf $\mathcal{L}$) on a projective variety $X$ over a field $k$, and in particular is every numerical semigroup realizable.
+
+\item Whether every realizable $S_{\mathrm{va}}(X, \mathcal{L})$ must satisfy additional structural restrictions from numerical semigroup theory, such as symmetry.
+
+\item Whether the class of realizable semigroups shrinks when $(X, \mathcal{L})$ is restricted to special geometric classes such as projective toric varieties.
+
+\item Whether the class of realizable semigroups depends on the ground field $k$ (for instance on its characteristic or algebraic closure).
+
+\subsection{Main results}\label{subsec:1.2}
+
+\end{enumerate}
+
+We give a complete, unconditional, and scheme-theoretic resolution of all four questions over every field $k$. Throughout, for a commutative ring $k$ and $n \in \mathbb{N}$, we write $\mathbb{P}^n_k = \mathrm{Proj}\, k[X_0, \dots, X_n]$ with canonical structure morphism $\pi_n : \mathbb{P}^n_k \to \mathrm{Spec}\, k$ and Serre twisting sheaf $\mathcal{O}_{\mathbb{P}^n_k}(1)$. An $\mathcal{O}_X$-module $\mathcal{L}$ on a $k$-scheme $p : X \to \mathrm{Spec}\, k$ is \emph{very ample over $k$} if there exist $n \in \mathbb{N}$ and a closed immersion $\iota : X \hookrightarrow \mathbb{P}^n_k$ with $\pi_n \circ \iota = p$ and $\iota^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{L}$; it is \emph{ample over $k$} if $\mathcal{L}$ is invertible and $\mathcal{L}^{\otimes m}$ is very ample over $k$ for some $m \ge 1$; and it is \emph{finitely globally generated} if there exists a finite family of morphisms $s_i : \mathcal{O}_X \to \mathcal{L}$ ($i \in \{0, \dots, r - 1\}$) such that every $x \in X$ has an open neighborhood $U$ over which some $s_i|_U : \mathcal{O}_U \to \mathcal{L}|_U$ is an isomorphism.
+
+\begin{theorem}[Universal and simultaneous realization over every field]\label{thm:1.1}
+
+Let $k$ be any field and let $S \subseteq \mathbb{N}$ be any subset. The following three conditions are equivalent:
+
+\begin{enumerate}
+
+\item There exist an integral proper $k$-scheme $p : X \to \mathrm{Spec}\, k$ and an ample invertible $\mathcal{O}_X$-module $\mathcal{L}$ on $X$ such that $S_{\mathrm{va}}(X, \mathcal{L}) = S$.
+
+\item There exist an integral proper $k$-scheme $p : X \to \mathrm{Spec}\, k$ with a $k$-rational section $\sigma : \mathrm{Spec}\, k \to X$ ($p \circ \sigma = \mathrm{id}_{\mathrm{Spec}\, k}$) and an ample invertible $\mathcal{O}_X$-module $\mathcal{L}$ on $X$ such that simultaneously
+
+\begin{equation}\label{eq:4}
+S_{\mathrm{va}}(X, \mathcal{L}) = S_{\mathrm{gg}}(X, \mathcal{L}) = S,
+\end{equation}
+
+and moreover when $1 \notin S$ the scheme $X$ is a one-dimensional projective rational monomial curve containing a nonempty affine open subscheme whose coordinate ring is not integrally closed in its fraction field.
+
+\item The subset $S$ is a numerical semigroup.
+
+\end{enumerate}
+
+\end{theorem}
+
+Theorem~\ref{thm:1.1} answers Questions 1, 2, and 4 simultaneously: \emph{every} numerical semigroup is realizable; \emph{no} additional property such as symmetry holds in general (for instance, the non-symmetric semigroup $\langle 3, 4, 5 \rangle = \{0\} \cup \mathbb{Z}_{\ge 3}$ of Frobenius number $2$ and genus $2$, as well as $\langle 4, 5, 11 \rangle$ of Frobenius number $7$ and genus $5$, and indeed every non-symmetric numerical semigroup, is realized over every field); and the class of realizable semigroups is completely independent of the base field $k$, holding identically over algebraically closed fields, number fields, and finite fields including $\mathbb{F}_2$.
+
+The forward implication $(1) \Rightarrow (3)$ of Theorem~\ref{thm:1.1}, together with functorial behavior of $S_{\mathrm{va}}$ under fiber products and in dimension zero, is collected in our second theorem.
+
+\begin{theorem}[General scheme-theoretic laws and fiber-product intersection]\label{thm:1.2}
+
+Let $k$ be a field.
+
+\begin{enumerate}
+
+\item For every $k$-scheme $p : X \to \mathrm{Spec}\, k$ and every invertible $\mathcal{O}_X$-module $\mathcal{L}$ that is ample over $k$, the morphism $p$ is automatically proper, both $S_{\mathrm{va}}(X, \mathcal{L})$ and $S_{\mathrm{gg}}(X, \mathcal{L})$ are numerical semigroups, $S_{\mathrm{va}}(X, \mathcal{L}) \subseteq S_{\mathrm{gg}}(X, \mathcal{L})$, and if $X$ is nonempty then $S_{\mathrm{gg}}(X, \mathcal{L}) \subseteq S_{\mathrm{eff}}(X, \mathcal{L})$.
+
+\item For every $n \in \mathbb{N}$, one has $S_{\mathrm{va}}(\mathbb{P}^n_k, \mathcal{O}_{\mathbb{P}^n_k}(1)) = \mathbb{N}$. For every commutative ring $A$ that is finite as a $k$-module (so $\mathrm{Spec}\, A$ is a finite $k$-scheme, possibly non-reduced or disconnected) and every invertible module $\mathcal{L}$ on $\mathrm{Spec}\, A$, one has $S_{\mathrm{va}}(\mathrm{Spec}\, A, \mathcal{L}) = \mathbb{N}$; in particular, dimension $1$ is minimal for realizing any proper numerical semigroup $S \subsetneq \mathbb{N}$.
+
+\item Let $p_i : X_i \to \mathrm{Spec}\, k$ ($i = 1, 2$) be separated $k$-schemes equipped with $k$-rational sections $\sigma_i : \mathrm{Spec}\, k \to X_i$ and invertible $\mathcal{O}_{X_i}$-modules $\mathcal{L}_i$. On the fiber product $X_1 \times_k X_2$ with projections $\mathrm{pr}_1, \mathrm{pr}_2$, the external tensor product $\mathcal{L}_1 \boxtimes \mathcal{L}_2 = \mathrm{pr}_1^* \mathcal{L}_1 \otimes \mathrm{pr}_2^* \mathcal{L}_2$ satisfies
+
+\begin{equation}\label{eq:5}
+S_{\mathrm{va}}(X_1 \times_k X_2, \mathcal{L}_1 \boxtimes \mathcal{L}_2) = S_{\mathrm{va}}(X_1, \mathcal{L}_1) \cap S_{\mathrm{va}}(X_2, \mathcal{L}_2).
+\end{equation}
+
+\item Consequently, for every field $k$, every numerical semigroup $S$, and every $d \in \mathbb{N}$, if $(C, \mathcal{L})$ is the integral projective curve over $k$ with $k$-rational section from Theorem~\ref{thm:1.1}, then $C \times_k \mathbb{P}^d_k$ is an integral projective $k$-scheme of dimension $d + 1$ on which $\mathcal{L} \boxtimes \mathcal{O}_{\mathbb{P}^d_k}(1)$ is ample and realizes $S_{\mathrm{va}}(C \times_k \mathbb{P}^d_k, \mathcal{L} \boxtimes \mathcal{O}_{\mathbb{P}^d_k}(1)) = S$.
+
+\end{enumerate}
+
+\end{theorem}
+
+The geometric engine behind $(3) \Rightarrow (2)$ of Theorem~\ref{thm:1.1} is a general family of two-chart pinched projective rational monomial curves $X_k(S_1, S_2)$, parameterized by an arbitrary pair of numerical semigroups $(S_1, S_2)$ and carrying a multiplicative ray of ample invertible sheaves $\mathcal{L}_a$ ($a \ge 1$) whose three positivity semigroups admit exact combinatorial formulas. For numerical semigroups $S_1, S_2$ and positive integers $a, m$, define the \emph{exponent slice}
+
+\begin{equation}\label{eq:6}
+H_{a, m}(S_1, S_2) = \{j \in \mathbb{N} : j \le a m,\ j \in S_1,\ \text{and } a m - j \in S_2\}
+\end{equation}
+
+and write $H_{a, m}^{\mathrm{op}}(S_1, S_2) = \{a m - j : j \in H_{a, m}(S_1, S_2)\}$. For any subset $E \subseteq \mathbb{N}$, let $\langle E \rangle \subseteq \mathbb{N}$ denote the additive submonoid generated by $E$.
+
+\begin{theorem}[Two-chart pinched monomial curves, Ap\'ery-pinch encoding, and sharp low-degree witnesses]\label{thm:1.3}
+
+Let $k$ be a field.
+
+\begin{enumerate}
+
+\item For every pair of numerical semigroups $S_1, S_2$, denote by $k[S_i] \subseteq k[T]$ the $k$-subalgebra spanned by $\{T^s : s \in S_i\}$, which is not integrally closed in its fraction field whenever $S_i \ne \mathbb{N}$. Gluing $U_1 = \mathrm{Spec}\, k[S_1]$ and $U_2 = \mathrm{Spec}\, k[S_2]$ along $\mathbb{G}_{m, k} = \mathrm{Spec}\, k[T, T^{-1}]$ via the involution $T \mapsto T^{-1}$ produces an integral proper $k$-scheme $X = X_k(S_1, S_2)$ with a $k$-rational point $\sigma : \mathrm{Spec}\, k \to X$, an affine open chart $U_2$ with $\Gamma(X, U_2) \cong k[S_2]$, and a family of invertible $\mathcal{O}_X$-modules $\mathcal{L}_a$ ($a \in \mathbb{N}$) defined by the transition unit $T^a$ on $U_1 \cap U_2 \cong \mathbb{G}_{m, k}$ such that $\mathcal{L}_{a b} \cong \mathcal{L}_a^{\otimes b}$ for all $a, b \in \mathbb{N}$ and, for every $a \ge 1$, the sheaf $\mathcal{L}_a$ is ample over $k$ and satisfies:
+
+\begin{equation}\label{eq:7}
+S_{\mathrm{eff}}(X, \mathcal{L}_a) = \{0\} \cup \{m \ge 1 : H_{a, m}(S_1, S_2) \ne \emptyset\},
+\end{equation}
+
+\begin{equation}\label{eq:8}
+S_{\mathrm{gg}}(X, \mathcal{L}_a) = \{0\} \cup \{m \ge 1 : a m \in S_1 \text{ and } a m \in S_2\},
+\end{equation}
+
+\begin{equation}\label{eq:9}
+\begin{aligned}
+&S_{\mathrm{va}}(X, \mathcal{L}_a) = \{0\} \cup \{m \ge 1 : a m \in S_1,\ a m \in S_2,\\
+&\quad \langle H_{a, m}(S_1, S_2) \rangle = S_1,\\
+&\quad \langle H_{a, m}^{\mathrm{op}}(S_1, S_2) \rangle = S_2\}.
+\end{aligned}
+\end{equation}
+
+\item For every numerical semigroup $S$ with $1 \notin S$, let $m = \min(S \setminus \{0\}) \ge 2$, for each $1 \le r < m$ write the least element of $S$ congruent to $r \pmod{m}$ as $w_r = q_r m + r$ with $q_r \ge 1$, and set
+
+\begin{equation}\label{eq:10}
+Q = \max_{1 \le r < m} q_r, \qquad M = (Q + 1) m, \qquad B = 2 M + 2, \qquad a = 2 Q B M + 4,
+\end{equation}
+
+\begin{equation}\label{eq:11}
+G_S = \{a m - B,\ a m - B + 1,\ a m - 1,\ a m\} \cup \{a r + q_r B - 1 : 1 \le r < m\}.
+\end{equation}
+
+Then $S_2 = \langle G_S \rangle$ is a numerical semigroup with $S_2 \ne \mathbb{N}$ such that on $X_k(\mathbb{N}, S_2)$ the ample sheaf $\mathcal{L}_a$ obeys $S_{\mathrm{va}}(X_k(\mathbb{N}, S_2), \mathcal{L}_a) = S_{\mathrm{gg}}(X_k(\mathbb{N}, S_2), \mathcal{L}_a) = S$.
+
+\item On the single-cusp rational curve $X_k(\mathbb{N}, \langle 3, 4 \rangle)$, the degree-$1$ ample sheaf $\mathcal{L}_1$ achieves a non-ordinary very ample semigroup with strict three-way positivity separation
+
+\begin{equation}\label{eq:12}
+S_{\mathrm{va}}(\mathcal{L}_1) = \{0, 4\} \cup \mathbb{Z}_{\ge 7} \subsetneq S_{\mathrm{gg}}(\mathcal{L}_1) = \langle 3, 4 \rangle \subsetneq S_{\mathrm{eff}}(\mathcal{L}_1) = \mathbb{N},
+\end{equation}
+
+and the degree-$2$ ample sheaf $\mathcal{L}_2$ achieves $S_{\mathrm{va}}(\mathcal{L}_2) = \langle 2, 5 \rangle \subsetneq S_{\mathrm{gg}}(\mathcal{L}_2) = \{0\} \cup \mathbb{Z}_{\ge 2} \subsetneq S_{\mathrm{eff}}(\mathcal{L}_2) = \mathbb{N}$, whereas $a = 1$ never realizes $\langle 2, 5 \rangle$ on any $X_k(S_1, S_2)$. Moreover, on $X_k(\mathbb{N}, \langle 4, 9, 10 \rangle)$ the degree-$5$ ample sheaf $\mathcal{L}_5$ achieves $S_{\mathrm{va}}(\mathcal{L}_5) = S_{\mathrm{gg}}(\mathcal{L}_5) = \langle 2, 5 \rangle$, whereas no single-cusp curve $X_k(\mathbb{N}, S_2)$ achieves simultaneous realization of $\langle 2, 5 \rangle$ for any $1 \le a \le 4$.
+
+\end{enumerate}
+
+\end{theorem}
+
+Finally, to answer Question 3, observe that every curve $X_k(S_1, S_2)$ in Theorem~\ref{thm:1.3} is an equivariant compactification of the one-dimensional torus $\mathbb{G}_{m, k}$ (the multiplicative group acts on $U_1$ and $U_2$ by rescaling $T \mapsto \lambda T$ and $T^{-1} \mapsto \lambda^{-1} T^{-1}$), so \emph{non-normal} projective toric varieties already realize every numerical semigroup in dimension $1$. Once \emph{normality} is imposed, however, the picture collapses sharply to ordinary semigroups. Here a polarized normal projective toric variety $(X_P, \mathcal{L}_P)$ of dimension $d$ corresponds to a full-dimensional lattice polytope $P \subset \mathbb{R}^d$ (the convex hull of a finite nonempty subset of $\mathbb{Z}^d$ whose pairwise differences span $\mathbb{Q}^d$), and for $m \ge 1$ the tensor power $\mathcal{L}_P^{\otimes m}$ is very ample if and only if at every vertex $v$ of $P$, the shifted lattice set $(m P \cap \mathbb{Z}^d) - m v$ generates the saturated tangent-cone monoid $\mathrm{cone}(P - v) \cap \mathbb{Z}^d$ \cite[Section~2.C]{BrunsGubeladze2009}, \cite[Chapter V]{Ewald1996}, \cite{EwaldWessels1991}. Write $S_{\mathrm{va}}(P) = \{0\} \cup \{m \ge 1 : m P \text{ is very ample}\}$.
+
+\begin{theorem}[Complete normal projective toric classification and sharp dichotomy]\label{thm:1.4}
+
+\begin{enumerate}
+
+\item For every lattice polytope $P$ in $\mathbb{Z}^d$ and every $m \ge 1$, if $m P$ is very ample then $(m + 1) P$ is very ample, and $m P$ is very ample whenever $m \ge \max(1, d - 1)$ (Ewald--Wessels \cite{EwaldWessels1991}). In particular, $S_{\mathrm{va}}(P) = \mathbb{N}$ whenever $d \le 2$ or $P$ is smooth (Delzant).
+
+\item For every ambient dimension $d \in \mathbb{N}$ and every subset $S \subseteq \mathbb{N}$, there exists a full-dimensional lattice polytope $P$ in $\mathbb{Z}^d$ with $S_{\mathrm{va}}(P) = S$ if and only if there exists $c \in \mathbb{N}$ with $1 \le c \le \max(1, d - 1)$ such that $S = \{0\} \cup \mathbb{Z}_{\ge c}$. Specifically, $c = 1$ is realized by the standard unimodular $d$-simplex $\Delta_d$, and every $2 \le c \le d - 1$ is realized by the empty Reeve-type terminal lattice simplex
+
+\begin{equation}\label{eq:13}
+P_{d, c} = \mathrm{conv}\Bigl(\{0, e_0, e_1, \dots, e_{d - 2}\} \cup \Bigl\{\sum_{i = 0}^{c - 1} e_i + c e_{d - 1}\Bigr\}\Bigr) \subset \mathbb{R}^d.
+\end{equation}
+
+\item Across all dimensions $d \ge 1$ (or $d \ge 0$), a subset $S \subseteq \mathbb{N}$ occurs as $S_{\mathrm{va}}(P)$ for a full-dimensional lattice polytope $P$ in $\mathbb{Z}^d$ if and only if $S$ is an ordinary numerical semigroup. In particular, the class of normal projective toric very ample semigroups is strictly contained in the class of all projective (and even one-dimensional non-normal projective toric) very ample semigroups, with $\langle 2, 5 \rangle$ separating the two classes over every field $k$.
+
+\end{enumerate}
+
+\end{theorem}
+
+\subsection{Smooth varieties, weighted complete intersections, and normality}\label{subsec:1.3}
+
+Several comparisons place Theorems~\ref{thm:1.1}--\ref{thm:1.4} in geometric perspective.
+
+\emph{Smooth projective curves.} Let $C$ be a smooth geometrically connected projective curve of genus $g$ over a field $k$, and let $\mathcal{L}$ be an ample line bundle on $C$ of degree $d \ge 1$. By Hartshorne \cite[Corollary IV.3.2]{Hartshorne1977}, $\mathcal{L}^{\otimes m}$ is base-point-free whenever $m d \ge 2 g$ and very ample whenever $m d \ge 2 g + 1$. Thus every gap $m \notin S_{\mathrm{va}}(C, \mathcal{L})$ satisfies $m d \le 2 g$, giving the genus bound $d \cdot F(S_{\mathrm{va}}(C, \mathcal{L})) \le 2 g$ whenever $S_{\mathrm{va}}(C, \mathcal{L}) \ne \mathbb{N}$. For $g = 0$ and $g = 1$ this immediately yields $S_{\mathrm{va}}(C, \mathcal{L}) = \mathbb{N}$ and $S_{\mathrm{va}}(C, \mathcal{L}) \in \{\mathbb{N}, \{0\} \cup \mathbb{Z}_{\ge 2}, \{0\} \cup \mathbb{Z}_{\ge 3}\}$ respectively. For $g = 2$, a line bundle $\mathcal{M}$ of degree $e$ on $C$ is very ample if and only if $e \ge 5$: for $e \le 3$ one has $h^0(\mathcal{M}) \le 2$, while for $e = 4$ Riemann--Roch gives $h^0(\mathcal{M}) = 3$ and an effective degree-$2$ divisor $D \in |\mathcal{M} \otimes \omega_C^{-1}|$ with $h^0(\mathcal{M}(-D)) = h^0(\omega_C) = 2$ (equivalently, no smooth curve of genus $2$ embeds in $\mathbb{P}^2_k$). Thus $S_{\mathrm{va}}(C, \mathcal{L}) = \{0\} \cup \mathbb{Z}_{\ge \lceil 5/d \rceil}$ for every ample $\mathcal{L}$ of degree $d \ge 1$, yielding $\mathbb{N}$ for $d \ge 5$, $\{0\} \cup \mathbb{Z}_{\ge 2}$ for $d \in \{3, 4\}$, $\{0\} \cup \mathbb{Z}_{\ge 3}$ for every degree-$2$ line bundle, and $\{0\} \cup \mathbb{Z}_{\ge 5}$ for every degree-$1$ line bundle $\mathcal{O}_C(P)$ (Weierstrass or not; hence only the four ordinary semigroups $\mathbb{N}$ and $\{0\} \cup \mathbb{Z}_{\ge c}$ with $c \in \{2, 3, 5\}$ arise as $S_{\mathrm{va}}$, whereas at a Weierstrass point $P$ the globally generated semigroup $S_{\mathrm{gg}}(C, \mathcal{O}_C(P)) = \langle 2, 5 \rangle$ is already non-ordinary). The smallest smooth curve genus admitting a non-ordinary very ample semigroup is $g = 3$: if $\mathrm{char}(k) \ne 2, 3$ and $C \subset \mathbb{P}^2_k$ is the smooth plane quartic $x^4 + y^4 + y z^3 = 0$ with hyperflex $P = [0 : 0 : 1]$ cut out to multiplicity $4$ by $y = 0$, so that $\mathcal{O}_C(4 P) \cong \omega_C \cong \mathcal{O}_C(1)$, then $\mathcal{L} = \mathcal{O}_C(P)$ attains the extremal equality $d \cdot F(S) = 6 = 2 g$ with $S_{\mathrm{va}}(C, \mathcal{L}) = \{0, 4\} \cup \mathbb{Z}_{\ge 7} \subsetneq S_{\mathrm{gg}}(C, \mathcal{L}) = \{0, 3, 4\} \cup \mathbb{Z}_{\ge 6} = \langle 3, 4 \rangle$ (since $H^0(C, \mathcal{O}_C(3 P)) = \langle 1, x/y \rangle$ has $h^0(3 P) = 2 > 1 = h^0(2 P)$ and defines the base-point-free morphism $[y : x] : C \to \mathbb{P}^1_k$, while $h^0(5 P) = 3 = h^0(4 P)$ forces the base point $P$, and $h^0(6 P) = 4 > h^0(5 P)$ is base-point-free without embedding because $h^0(4 P) = 3$). Compare \eqref{eq:12} and the first row of Table~\ref{tab:2}, where the cuspidal rational curve $(X_k(\mathbb{N}, \langle 3, 4 \rangle), \mathcal{L}_1)$ of geometric genus $0$ achieves the identical pair $(S_{\mathrm{gg}}, S_{\mathrm{va}})$ uniformly over every field $k$, including characteristics $2$ and $3$.
+
+\emph{Abelian varieties and smooth higher-dimensional varieties.} On polarized abelian varieties, Birkenhake and Lange \cite[Theorem~4.5.1]{BirkenhakeLange2004} restrict $S_{\mathrm{va}}$ to ordinary semigroups with conductor at most $3$. By contrast, in weighted projective spaces $\mathbb{P}(w_0, \dots, w_r)$ studied by Delorme \cite{Delorme1975} and Mori \cite{Mori1975}, one can form weighted complete intersections avoiding the singular strata when $r$ is sufficiently large relative to the weights, and over infinite or algebraically closed fields Bertini-type arguments produce smooth weighted complete intersections whose graded coordinate rings are generated in prescribed degrees. We therefore emphasize that we do \emph{not} claim smooth projective varieties fail to realize every numerical semigroup; determining the exact class of very ample semigroups of smooth projective varieties of fixed dimension (for instance smooth projective curves or surfaces) over an arbitrary field $k$, including finite fields, remains a natural open refinement. An advantage of the Ap\'ery-pinched monomial curves $X_k(\mathbb{N}, S_2)$ of Theorem~\ref{thm:1.3} is that they have dimension $1$ and geometric genus $0$, require no defining equations, no Bertini general-position choice, and no smoothness verification, and are defined by a single deterministic combinatorial model over $\mathbb{Z}$ that works verbatim over every field $k$, including $\mathbb{F}_2$.
+
+\emph{Normality versus very ampleness of lattice polytopes.} In combinatorial algebraic geometry, a lattice polytope $P \subset \mathbb{R}^d$ has the \emph{integer decomposition property} (IDP, also called projective normality) if every $y \in m P \cap \mathbb{Z}^d$ is a sum of $m$ points of $P \cap \mathbb{Z}^d$, whereas $P$ is \emph{very ample} if $(P \cap \mathbb{Z}^d) - v$ generates $\mathrm{cone}(P - v) \cap \mathbb{Z}^d$ for every vertex $v$ of $P$ (Section~2.C of \cite{BrunsGubeladze2009}). Every IDP polytope is very ample, and in dimension $d \ge 3$ there exist very ample non-IDP lattice polytopes with arbitrarily large gaps between the semigroup of IDP dilates and $\mathbb{N}$ \cite{CoxHaaseHibiHigashitani2014,Higashitani2014}; for related toric inflection and jet-generation phenomena see Perkinson \cite{Perkinson2000}. In particular, the semigroup $\{0\} \cup \{m \ge 1 : m P \text{ is IDP}\}$ can have gaps after a positive element \cite{CoxHaaseHibiHigashitani2014}, whereas Theorem~\ref{thm:1.4} shows that the very ample semigroup $S_{\mathrm{va}}(P)$ \emph{never} has a gap after its first positive element: because $0 \in (P \cap \mathbb{Z}^d) - v$, very ampleness of $m P$ propagates monotonically to $(m + 1) P$ for every $m \ge 1$, and Ewald--Wessels \cite{EwaldWessels1991} caps the first positive element at $\max(1, d - 1)$, with the terminal simplices $P_{d, c}$ realizing every intermediate value $2 \le c \le d - 1$.
+
+\emph{Organization.} Section~\ref{sec:2} establishes the \v{C}ech-cocycle dictionary for invertible sheaves, the projective-space and Segre machinery, and Theorem~\ref{thm:1.2}. Section~\ref{sec:3} proves the Ap\'ery-pinch mixed-radix theorem and records explicit parameters in Table~\ref{tab:1}. Section~\ref{sec:4} constructs the pinched monomial curves $X_k(S_1, S_2)$, proves Theorems~\ref{thm:1.3} and~\ref{thm:1.1}, and tabulates sharp low-degree witnesses in Table~\ref{tab:2}. Section~\ref{sec:5} proves Theorem~\ref{thm:1.4}, including a self-contained proof of the Ewald--Wessels bound and the complete vertex-cone analysis of $P_{d, c}$ (Table~\ref{tab:3}). Section~\ref{sec:6} documents the Lean formalization.
+
+\section{Scheme-Theoretic Semigroup Laws and Fiber Products}\label{sec:2}
+
+\subsection{\v{C}ech cocycles, Serre twists, and projective morphisms}\label{subsec:2.1}
+
+To work over an arbitrary commutative ring or field $k$ without auxiliary Noetherian or smoothness hypotheses, we model invertible sheaves via \v{C}ech $1$-cocycles. Given a scheme $X$ and an index set $I$, a \emph{\v{C}ech cocycle datum} $\mathcal{C} = (\{U_i\}_{i \in I}, \{g_{ij}\}_{i, j \in I})$ consists of an open cover $X = \bigcup_{i \in I} U_i$ and units $g_{ij} \in \Gamma(X, U_i \cap U_j)^\times$ satisfying $g_{ii} = 1$ and the cocycle identity $g_{ij}|_{U_{ijl}} \cdot g_{jl}|_{U_{ijl}} = g_{il}|_{U_{ijl}}$ on every triple overlap $U_{ijl} = U_i \cap U_j \cap U_l$. Over any open set $W \subseteq X$, the compatible tuples $(s_i)_{i \in I} \in \prod_{i \in I} \Gamma(X, W \cap U_i)$ obeying $s_i|_{W \cap U_i \cap U_j} = g_{ij}|_{W \cap U_i \cap U_j} \cdot s_j|_{W \cap U_i \cap U_j}$ form a $\Gamma(X, W)$-module, and sheaf gluing for $\mathcal{O}_X$ makes this assignment an $\mathcal{O}_X$-module $\mathcal{F}(\mathcal{C})$ that trivializes on each $U_{i_0}$ via $(s_i) \mapsto s_{i_0}$ with inverse $r \mapsto (g_{i i_0}|_{W \cap U_i} \cdot r|_{W \cap U_i})$.
+
+\begin{lemma}[Cocycle calculus for invertible sheaves]\label{lem:2.1}
+
+Let $X$ be a scheme.
+
+\begin{enumerate}
+
+\item An $\mathcal{O}_X$-module $\mathcal{L}$ is invertible if and only if $\mathcal{L} \cong \mathcal{F}(\mathcal{C})$ for some \v{C}ech cocycle datum $\mathcal{C}$ on $X$.
+
+\item For cocycles $\mathcal{C}_1 = (\{U_i\}, \{g_{ij}\})$ and $\mathcal{C}_2 = (\{V_a\}, \{h_{ab}\})$, the product cocycle $\mathcal{C}_1 \cdot \mathcal{C}_2 = (\{U_i \cap V_a\}, \{g_{ij} h_{ab}\})$ satisfies $\mathcal{F}(\mathcal{C}_1) \otimes_{\mathcal{O}_X} \mathcal{F}(\mathcal{C}_2) \cong \mathcal{F}(\mathcal{C}_1 \cdot \mathcal{C}_2)$, and the $m$-th pointwise power $\mathcal{C}^m = (\{U_i\}, \{g_{ij}^m\})$ satisfies $\mathcal{F}(\mathcal{C})^{\otimes m} \cong \mathcal{F}(\mathcal{C}^m)$ for all $m \in \mathbb{N}$. Consequently tensor products, tensor powers, and pullbacks along arbitrary scheme morphisms $f : Y \to X$ preserve invertibility, with $f^* \mathcal{F}(\mathcal{C}) \cong \mathcal{F}(f^* \mathcal{C})$ where $f^* \mathcal{C} = (\{f^{-1}(U_i)\}, \{f^\sharp(g_{ij})\})$.
+
+\item Morphisms $\sigma : \mathcal{O}_X \to \mathcal{F}(\mathcal{C})$ correspond bijectively to global cocycle sections $s = (s_i) \in \prod_{i \in I} \Gamma(X, U_i)$ satisfying $s_i|_{U_i \cap U_j} = g_{ij} s_j|_{U_i \cap U_j}$. For any such $s$, the basic opens $D_{U_i}(s_i) \subseteq U_i$ agree on overlaps (as $g_{ij}$ is a unit) and patch to a global nonvanishing open $X_\sigma = \bigcup_{i \in I} D_{U_i}(s_i) \subseteq X$, which is precisely the locus over which $\sigma$ restricts to an isomorphism. Given two sections $s, t$ of $\mathcal{C}$, the local fractions $t_i / s_i$ glue to a canonical ratio element $(t / s) \in \Gamma(X, X_s)$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+For (1), if $\mathcal{L}$ is invertible, choose for each $x \in X$ an open neighborhood $U_x \ni x$ and an isomorphism $e_x : \mathcal{L}|_{U_x} \xrightarrow{\sim} \mathcal{O}_{U_x}$; the transition functions $g_{xy} = e_x(e_y^{-1}(1)) \in \Gamma(X, U_x \cap U_y)$ are invertible with inverse $g_{yx}$, obey the cocycle law, and induce an $\mathcal{O}_X$-module isomorphism $\mathcal{L} \xrightarrow{\sim} \mathcal{F}(\{U_x\}, \{g_{xy}\})$ checked locally on each $U_x$. For (2), bilinear multiplication on local sections gives a presheaf map from the presheaf tensor product to $\mathcal{F}(\mathcal{C}_1 \cdot \mathcal{C}_2)$ that is locally an isomorphism on every $U_i \cap V_a$ (since $R \otimes_R R \cong R$), hence induces an isomorphism upon sheafification; induction on $m$ (using refinement along the diagonal when multiplying $\mathcal{C}^m$ by $\mathcal{C}$) gives $\mathcal{F}(\mathcal{C})^{\otimes m} \cong \mathcal{F}(\mathcal{C}^m)$. For $f : Y \to X$, the adjunction between $f^*$ and $f_*$ yields a canonical map $f^* \mathcal{F}(\mathcal{C}) \to \mathcal{F}(f^* \mathcal{C})$ which reduces over each $f^{-1}(U_i)$ to the canonical isomorphism $f_i^* \mathcal{O}_{U_i} \cong \mathcal{O}_{f^{-1}(U_i)}$. Part (3) follows immediately from local triviality on each $U_i$ and the identity $t_i / s_i = (g_{ij} t_j) / (g_{ij} s_j) = t_j / s_j$ on $X_s \cap U_i \cap U_j$.
+
+\end{proof}
+
+On $\mathbb{P}^n_k = \mathrm{Proj}\, k[X_0, \dots, X_n]$ over any commutative ring $k$, the standard homogeneous open cover is formed by $D_+(X_i)$ ($i \in \{0, \dots, n\}$), each isomorphic to $\mathrm{Spec}\, k[T_{ij} : j \ne i]$ via the degree-$0$ homogeneous localization identifying $T_{ij}$ with $X_j / X_i$. Define $\mathcal{O}_{\mathbb{P}^n_k}(1)$ as the sheafification of the presheaf of $\mathcal{O}_{\mathbb{P}^n_k}$-modules whose sections over $U \subseteq \mathbb{P}^n_k$ are dependent functions $s \in \prod_{x \in U} k[X_0, \dots, X_n]_{(\mathfrak{p}_x)}$ (here $k[X_0, \dots, X_n]_{(\mathfrak{p}_x)}$ denotes the full localization at $\mathfrak{p}_x$) that are locally of the form $r / t$ with $r$ homogeneous of degree $d + 1$ and $t$ homogeneous of degree $d$ nonvanishing on a neighborhood of $x$ \cite[Section II.5]{Hartshorne1977}, \cite{Stacks2026}. Dividing locally by $X_i$ on $U \cap D_+(X_i)$ identifies $\mathcal{O}_{\mathbb{P}^n_k}(1)$ with the sheaf of the \emph{Serre cocycle} $\mathcal{C}_{\mathrm{Serre}}(n) = (\{D_+(X_i)\}, \{X_j / X_i\})$. Conversely, given any $k$-scheme $p : X \to \mathrm{Spec}\, k$, any cocycle $\mathcal{C}$ on $X$, and any $n + 1$ global cocycle sections $s^{(0)}, \dots, s^{(n)}$ whose nonvanishing opens cover $X$, sending $T_{lj} \mapsto (s^{(j)} / s^{(l)}) \in \Gamma(X, X_{s^{(l)}})$ defines $k$-morphisms $X_{s^{(l)}} \to D_+(X_l) \hookrightarrow \mathbb{P}^n_k$ that agree on every overlap $X_{s^{(l_1)}} \cap X_{s^{(l_2)}}$ (since $(s^{(l_1)} / s^{(l_2)}) (s^{(l_2)} / s^{(j)}) = s^{(l_1)} / s^{(j)}$) and glue to a $k$-morphism $\varphi_s : X \to \mathbb{P}^n_k$ satisfying $\varphi_s^{-1}(D_+(X_l)) = X_{s^{(l)}}$, $\varphi_s^\sharp(X_j / X_l) = s^{(j)} / s^{(l)}$, and $\varphi_s^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{F}(\mathcal{C})$ \cite[Section~4.2]{Grothendieck1961}, \cite{Stacks2026}.
+
+In particular, $\mathcal{O}_{\mathbb{P}^n_k}(1)$ is invertible, very ample over $k$ (via $\mathrm{id}_{\mathbb{P}^n_k}$), and ample over $k$, and its $n + 1$ coordinate sections $X_l = (X_l / X_i)_i$ show that every very ample sheaf $\mathcal{L}$ on a $k$-scheme $X$ is both invertible and finitely globally generated.
+
+\subsection{Segre products, asymptotic generation, and proof of Theorem~\ref{thm:1.2}}\label{subsec:2.2}
+
+\begin{lemma}[Segre closed immersion and tensor products of very ample sheaves]\label{lem:2.2}
+
+Let $k$ be a commutative ring.
+
+\begin{enumerate}
+
+\item For every $m, n \in \mathbb{N}$ and $N = (m + 1)(n + 1) - 1$, fixing a bijection $\beta : \{0, \dots, m\} \times \{0, \dots, n\} \xrightarrow{\sim} \{0, \dots, N\}$, there exists a closed immersion $\Sigma_{m, n} : \mathbb{P}^m_k \times_{\mathrm{Spec}\, k} \mathbb{P}^n_k \hookrightarrow \mathbb{P}^N_k$ over $\mathrm{Spec}\, k$ such that $\Sigma_{m, n}^* \mathcal{O}_{\mathbb{P}^N_k}(1) \cong \mathrm{pr}_1^* \mathcal{O}_{\mathbb{P}^m_k}(1) \otimes \mathrm{pr}_2^* \mathcal{O}_{\mathbb{P}^n_k}(1)$.
+
+\item If $\mathcal{L}$ and $\mathcal{M}$ are very ample over $k$ on a $k$-scheme $p : X \to \mathrm{Spec}\, k$, then $\mathcal{L} \otimes_{\mathcal{O}_X} \mathcal{M}$ is very ample over $k$.
+
+\item If $\mathcal{L}$ is finitely globally generated and $\mathcal{M}$ is very ample over $k$ on $p : X \to \mathrm{Spec}\, k$, then $\mathcal{L} \otimes_{\mathcal{O}_X} \mathcal{M}$ is very ample over $k$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+For (1), the external-product sections $s^{(a, b)} = X_a \boxtimes Y_b$ on $\mathbb{P}^m_k \times_k \mathbb{P}^n_k$ cover and define a $k$-morphism $\Sigma_{m, n} : \mathbb{P}^m_k \times_k \mathbb{P}^n_k \to \mathbb{P}^N_k$ with the stated pullback isomorphism. Over each standard chart $D_+(Z_{\beta(a, b)}) \cong \mathrm{Spec}\, k[W_{cd} : (c, d) \ne (a, b)]$, the preimage is $D_+(X_a) \times_k D_+(Y_b) \cong \mathrm{Spec}(k[U_c : c \ne a] \otimes_k k[V_d : d \ne b])$, and the induced $k$-algebra map sends $W_{c b} \mapsto U_c \otimes 1$, $W_{a d} \mapsto 1 \otimes V_d$, and $W_{c d} \mapsto U_c \otimes V_d$, which is manifestly surjective. Since closed immersions are local on the target, $\Sigma_{m, n}$ is a closed immersion.
+
+For (2), given closed $k$-immersions $\iota_1 : X \hookrightarrow \mathbb{P}^m_k$ and $\iota_2 : X \hookrightarrow \mathbb{P}^n_k$ realizing $\mathcal{L}$ and $\mathcal{M}$, the product $(\iota_1, \iota_2) : X \to \mathbb{P}^m_k \times_k \mathbb{P}^n_k$ factors as the composition of the graph morphism $\Gamma_{\iota_2} : X \to X \times_k \mathbb{P}^n_k$ (a pullback of the diagonal of the separated morphism $\pi_n$, hence a closed immersion) and $\iota_1 \times \mathrm{id}$ (a pullback of $\iota_1$, hence a closed immersion). Composing with $\Sigma_{m, n}$ gives a closed $k$-immersion realizing $\mathcal{L} \otimes \mathcal{M}$, since pullback of modules is monoidal.
+
+For (3), pick global cocycle sections $s^{(0)}, \dots, s^{(r)}$ covering $X$ for $\mathcal{L}$ (taking $r \ge 0$; when $X = \emptyset$ any $k$-morphism to $\mathbb{P}^0_k$ suffices) to obtain a $k$-morphism $g = \varphi_s : X \to \mathbb{P}^r_k$ with $g^* \mathcal{O}_{\mathbb{P}^r_k}(1) \cong \mathcal{L}$, and let $\iota : X \hookrightarrow \mathbb{P}^n_k$ be a closed $k$-immersion realizing $\mathcal{M}$. The morphism $(g, \iota) : X \to \mathbb{P}^r_k \times_k \mathbb{P}^n_k$ equals the composition of the graph $(g, \mathrm{id}_X) : X \to \mathbb{P}^r_k \times_k X$ (a closed immersion because $\pi_r$ is separated) and $\mathrm{id}_{\mathbb{P}^r_k} \times \iota$ (a closed immersion because $\iota$ is), so $\Sigma_{r, n} \circ (g, \iota)$ is a closed $k$-immersion realizing $\mathcal{L} \otimes \mathcal{M}$.
+
+\end{proof}
+
+\begin{lemma}[Asymptotic global generation via a single very ample power]\label{lem:2.3}
+
+Let $k$ be a commutative ring, let $p : X \to \mathrm{Spec}\, k$ be a $k$-scheme, let $\mathcal{F}$ be an invertible $\mathcal{O}_X$-module on $X$, and let $\mathcal{H}$ be very ample over $k$ on $X$. Then there exists $m_0 \in \mathbb{N}$ such that $\mathcal{F} \otimes_{\mathcal{O}_X} \mathcal{H}^{\otimes m}$ is finitely globally generated for every $m \ge m_0$.
+
+\end{lemma}
+
+\begin{proof}
+
+Fix a closed $k$-immersion $\iota : X \hookrightarrow \mathbb{P}^n_k$ with $\iota^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{H}$, and represent $\mathcal{F} \cong \mathcal{F}(\mathcal{C})$ by a cocycle on $X$. On each standard affine chart $V_l = \iota^{-1}(D_+(X_l))$ ($l = 0, \dots, n$), $V_l$ is quasi-compact and affine (being closed in $D_+(X_l) \cong \mathrm{Spec}\, k[T_{lj} : j \ne l]$), with surjective restriction map $\iota_l^\sharp : \Gamma(\mathbb{P}^n_k, D_+(X_l)) \twoheadrightarrow \Gamma(X, V_l)$. Cover each $V_l$ by finitely many principal affine opens $D_{V_l}(f_{l, \alpha})$ on which $\mathcal{F}$ admits a local trivializing section $t_{l, \alpha}$ (so the elements $f_{l, \alpha}$ generate the unit ideal of $\Gamma(X, V_l)$). On every $V_l \cap V_{l'}$, multiplication by a sufficiently large power of $(X_l / X_{l'})|_{V_l \cap V_{l'}}$ clears the poles of $f_{l, \alpha} t_{l, \alpha}$ on $V_{l'}$ because $V_{l} \cap V_{l'} = D_{V_{l'}}((X_l / X_{l'})|_{V_{l'}})$ is a basic open of the affine scheme $V_{l'}$ \cite[Lemma II.5.14]{Hartshorne1977}. Taking the maximum exponent $m_0$ over the finitely many triples $(l, \alpha, l')$, every local section $f_{l, \alpha} t_{l, \alpha} \otimes X_l^{m_0}$ extends globally to a section $\sigma_{l, \alpha}$ of $\mathcal{F} \otimes \mathcal{H}^{\otimes m_0}$ nonvanishing on $D_{V_l}(f_{l, \alpha})$. Since $\bigcup_{l, \alpha} D_{V_l}(f_{l, \alpha}) = X$, $\mathcal{F} \otimes \mathcal{H}^{\otimes m_0}$ is finitely globally generated. For $m \ge m_0$, write $m = m_0 + q$ and tensor with the finitely globally generated sheaf $\mathcal{H}^{\otimes q}$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1.2}]
+
+(1) Choose $d \ge 1$ with $\mathcal{H} = \mathcal{L}^{\otimes d}$ very ample over $k$, via a closed $k$-immersion $\iota : X \hookrightarrow \mathbb{P}^n_k$. Since $\iota$ is proper and $\pi_n$ is proper \cite[Theorem~5.5.3]{Grothendieck1961}, $p = \pi_n \circ \iota$ is proper. Clearly $0 \in S_{\mathrm{va}}(X, \mathcal{L})$, and Lemma~\ref{lem:2.2}(2) together with $\mathcal{L}^{\otimes (a + b)} \cong \mathcal{L}^{\otimes a} \otimes \mathcal{L}^{\otimes b}$ shows that $S_{\mathrm{va}}(X, \mathcal{L})$ is closed under addition. For each residue $r \in \{0, \dots, d - 1\}$, apply Lemma~\ref{lem:2.3} to $\mathcal{F} = \mathcal{L}^{\otimes r}$ and $\mathcal{H} = \mathcal{L}^{\otimes d}$ to get $q_r \in \mathbb{N}$ such that $\mathcal{L}^{\otimes (q d + r)}$ is finitely globally generated for all $q \ge q_r$. Setting $Q = \max_{0 \le r < d} q_r$, every $t \ge Q d$ writes as $t = q d + r$ with $q \ge Q \ge q_r$, so $t \in S_{\mathrm{gg}}(X, \mathcal{L})$, and by Lemma~\ref{lem:2.2}(3) every $t \ge (Q + 1) d$ obeys $\mathcal{L}^{\otimes t} \cong \mathcal{L}^{\otimes (t - d)} \otimes \mathcal{L}^{\otimes d}$ and hence belongs to $S_{\mathrm{va}}(X, \mathcal{L})$. Thus both $\mathbb{N} \setminus S_{\mathrm{va}}(X, \mathcal{L})$ and $\mathbb{N} \setminus S_{\mathrm{gg}}(X, \mathcal{L})$ are contained in $\{0, \dots, (Q + 1) d - 1\}$ and are finite, while $S_{\mathrm{gg}}(X, \mathcal{L})$ is closed under addition because tensor products of finitely globally generated sheaves are finitely globally generated. We already noted $S_{\mathrm{va}}(X, \mathcal{L}) \subseteq S_{\mathrm{gg}}(X, \mathcal{L})$. If $x \in X$ and $m \in S_{\mathrm{gg}}(X, \mathcal{L})$ with $m \ge 1$, pick $\sigma : \mathcal{O}_X \to \mathcal{L}^{\otimes m}$ inducing an isomorphism over a nonempty open $U \ni x$; since $k$ is a field and $U \ne \emptyset$, $\Gamma(X, U)$ is a nontrivial ring ($1 \ne 0$), so $\sigma_U(1) \ne 0$ and therefore $\sigma_X(1) \in H^0(X, \mathcal{L}^{\otimes m})$ is nonzero, giving $m \in S_{\mathrm{eff}}(X, \mathcal{L})$.
+
+(2) Since $1 \in S_{\mathrm{va}}(\mathbb{P}^n_k, \mathcal{O}_{\mathbb{P}^n_k}(1))$ and $S_{\mathrm{va}}$ is closed under addition and contains $0$, one has $S_{\mathrm{va}}(\mathbb{P}^n_k, \mathcal{O}_{\mathbb{P}^n_k}(1)) = \mathbb{N}$. Next let $A$ be a commutative $k$-algebra that is finitely generated as a $k$-module by $b_1, \dots, b_n \in A$, and let $\mathcal{L}$ be an invertible module on $X = \mathrm{Spec}\, A$. The surjection $k[X_1, \dots, X_n] \twoheadrightarrow A$, $X_j \mapsto b_j$, yields a closed $k$-immersion $X \hookrightarrow \mathbb{A}^n_k \cong D_+(X_0) \hookrightarrow \mathbb{P}^n_k$; since $X$ is finite hence proper over $k$ and $\pi_n$ is separated, the composition $\iota : X \hookrightarrow \mathbb{P}^n_k$ is a closed immersion (its image is closed in $D_+(X_0)$ and closed in $\mathbb{P}^n_k$ by properness, so $\iota$ is a closed immersion on an open cover of $\mathbb{P}^n_k$). Moreover $A$ is Artinian, so $A$ has only finitely many maximal ideals $\mathfrak{m}_1, \dots, \mathfrak{m}_t$. Since $\mathcal{L}$ is locally free of rank $1$, the $A$-module $M = \Gamma(X, \mathcal{L})$ satisfies $M_{\mathfrak{m}_j} \cong A_{\mathfrak{m}_j}$ for each $j$; choosing $x_j \in M$ generating $M / \mathfrak{m}_j M$ and lifts $e_1, \dots, e_t \in A$ with $e_j \equiv \delta_{i j} \pmod{\mathfrak{m}_i}$ via the Chinese remainder theorem on $A / \bigcap_{j = 1}^t \mathfrak{m}_j \cong \prod_{j = 1}^t A / \mathfrak{m}_j$, the element $x = \sum_{j = 1}^t e_j x_j \in M$ defines a homomorphism $A \to M$, $a \mapsto a x$, which at every $\mathfrak{m}_j$ is surjective by Nakayama's lemma and hence an isomorphism $A_{\mathfrak{m}_j} \xrightarrow{\sim} M_{\mathfrak{m}_j}$. Thus $M \cong A$ is globally free of rank $1$, giving $\mathcal{L} \cong \mathcal{O}_X$. Likewise $\iota^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{O}_X$ (indeed $\iota$ factors through $D_+(X_0)$ where $\mathcal{O}_{\mathbb{P}^n_k}(1)$ is already trivial). Hence $\iota^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{L}^{\otimes m}$ for every $m \ge 1$, giving $S_{\mathrm{va}}(\mathrm{Spec}\, A, \mathcal{L}) = \mathbb{N}$.
+
+(3) Write $P = X_1 \times_k X_2$ and $\mathcal{M} = \mathcal{L}_1 \boxtimes \mathcal{L}_2$. Since pullback is monoidal and tensor product is symmetric monoidal, $\mathcal{M}^{\otimes m} \cong \mathcal{L}_1^{\otimes m} \boxtimes \mathcal{L}_2^{\otimes m}$ for every $m \ge 1$. If $m \ge 1$ lies in $S_{\mathrm{va}}(X_1, \mathcal{L}_1) \cap S_{\mathrm{va}}(X_2, \mathcal{L}_2)$ via closed $k$-immersions $\iota_1 : X_1 \hookrightarrow \mathbb{P}^{n_1}_k$ and $\iota_2 : X_2 \hookrightarrow \mathbb{P}^{n_2}_k$, then $\iota_1 \times_k \iota_2 : P \to \mathbb{P}^{n_1}_k \times_k \mathbb{P}^{n_2}_k$ is a closed immersion (a composition of two pullbacks of closed immersions), and composing with $\Sigma_{n_1, n_2}$ from Lemma~\ref{lem:2.2}(1) yields a closed $k$-immersion realizing $\mathcal{M}^{\otimes m}$, so $m \in S_{\mathrm{va}}(P, \mathcal{M})$. Conversely, if $m \ge 1$ lies in $S_{\mathrm{va}}(P, \mathcal{M})$, consider the slice morphism $j_1 = (\mathrm{id}_{X_1}, \sigma_2 \circ p_1) : X_1 \to P$. It is the pullback along $\sigma_2 \circ p_1 : X_1 \to X_2$ of the diagonal $\Delta_{X_2 / k}$ (more directly, a section of $\mathrm{pr}_1 : P \to X_1$, which is separated because $p_2$ is separated), so $j_1$ is a closed $k$-immersion. Furthermore $j_1^* \mathcal{M}^{\otimes m} \cong \mathcal{L}_1^{\otimes m} \otimes p_1^* (\sigma_2^* \mathcal{L}_2^{\otimes m})$; since $\sigma_2^* \mathcal{L}_2^{\otimes m}$ is an invertible sheaf on $\mathrm{Spec}\, k$ and every one-dimensional $k$-vector space is isomorphic to $k$, one has $\sigma_2^* \mathcal{L}_2^{\otimes m} \cong \mathcal{O}_{\mathrm{Spec}\, k}$, whence $p_1^* (\sigma_2^* \mathcal{L}_2^{\otimes m}) \cong \mathcal{O}_{X_1}$ and $j_1^* \mathcal{M}^{\otimes m} \cong \mathcal{L}_1^{\otimes m}$. Precomposing the projective embedding of $P$ with $j_1$ proves $m \in S_{\mathrm{va}}(X_1, \mathcal{L}_1)$, and symmetrically $m \in S_{\mathrm{va}}(X_2, \mathcal{L}_2)$.
+
+(4) Apply (2) and (3) to $(C, \mathcal{L})$ and $(\mathbb{P}^d_k, \mathcal{O}_{\mathbb{P}^d_k}(1))$ (noting that $\mathbb{P}^d_k$ always has the $k$-rational section $[1 : 0 : \dots : 0]$ and is separated and proper over $k$): we get $S_{\mathrm{va}}(C \times_k \mathbb{P}^d_k, \mathcal{L} \boxtimes \mathcal{O}_{\mathbb{P}^d_k}(1)) = S \cap \mathbb{N} = S$. Properness holds by base change, ampleness holds because $S$ contains a positive integer, and integrality of $C \times_k \mathbb{P}^d_k$ holds because $C$ is covered by nonempty affine opens $\mathrm{Spec}\, R_\alpha$ with $R_\alpha$ an integral domain and $C \times_k \mathbb{P}^d_k$ is covered by $\mathrm{Spec}(R_\alpha[T_1, \dots, T_d])$, which are connected (irreducible) integral affine schemes with pairwise nonempty intersections.
+
+\end{proof}
+
+\section{Ap\'ery-Pinch Mixed-Radix Encoding of Numerical Semigroups}\label{sec:3}
+
+Let $S \subseteq \mathbb{N}$ be a numerical semigroup with $1 \notin S$. Its multiplicity $m = \min(S \setminus \{0\})$ satisfies $m \ge 2$ (since $S$ has finite complement in $\mathbb{N}$ and $1 \notin S$). For each nonzero residue $r \in \{1, \dots, m - 1\}$, the \emph{Ap\'ery element} $w_r \in S$ is the smallest element of $S$ congruent to $r \pmod{m}$ \cite[Section~1.2]{RosalesGarciaSanchez2009}; writing $w_r = q_r m + r$, minimality of $m$ ensures $q_r \ge 1$, and for every $t \in \mathbb{N}$ written as $t = k m + r$ with $0 \le r < m$, one has
+
+\begin{equation}\label{eq:14}
+t \in S \iff (r = 0) \ \text{or}\ (1 \le r < m \text{ and } k \ge q_r).
+\end{equation}
+
+Indeed, $S$ is closed under adding $m$, so if $r = 0$ then $t = k m \in S$, and if $1 \le r < m$ then $k \ge q_r$ gives $t = (k - q_r) m + w_r \in S$, while $t \in S$ forces $k \ge q_r$ by minimality of $w_r$.
+
+When we set $S_1 = \mathbb{N}$ in the pinched curve $X_k(\mathbb{N}, S_2)$, the combinatorial very-ampleness condition in \eqref{eq:9} simplifies cleanly to a three-clause condition on $S_2$ alone. For any numerical semigroup $S_2$, denote by $\mathrm{MinGen}(S_2) = \{g \in S_2 \setminus \{0\} : g \ne x + y \text{ for all } x, y \in S_2 \setminus \{0\}\}$ its unique minimal generating set; any subset $H \subseteq S_2$ satisfies $\langle H \rangle = S_2$ if and only if $\mathrm{MinGen}(S_2) \subseteq H$ \cite[Theorem~1.7]{RosalesGarciaSanchez2009}.
+
+\begin{lemma}[Single-cusp simplification of the very-ampleness criterion]\label{lem:3.1}
+
+Let $S_2$ be a numerical semigroup and let $a, m \ge 1$. Then the degree-$a m$ slice $H_{a, m}(\mathbb{N}, S_2) = \{j \le a m : a m - j \in S_2\}$ satisfies $a m \in S_2$, $\langle H_{a, m}(\mathbb{N}, S_2) \rangle = \mathbb{N}$, and $\langle H_{a, m}^{\mathrm{op}}(\mathbb{N}, S_2) \rangle = S_2$ if and only if
+
+\begin{equation}\label{eq:15}
+a m \in S_2, \qquad a m - 1 \in S_2, \qquad \text{and} \qquad g \le a m \text{ for every } g \in \mathrm{MinGen}(S_2).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+
+Since $\mathrm{MinGen}(\mathbb{N}) = \{1\}$, one has $\langle H_{a, m}(\mathbb{N}, S_2) \rangle = \mathbb{N}$ if and only if $1 \in H_{a, m}(\mathbb{N}, S_2)$, which (as $1 \le a m$) is equivalent to $a m - 1 \in S_2$. Similarly, $H_{a, m}^{\mathrm{op}}(\mathbb{N}, S_2) = S_2 \cap \{0, \dots, a m\}$ is contained in $S_2$, so it generates $S_2$ if and only if it contains $\mathrm{MinGen}(S_2)$, which holds if and only if $g \le a m$ for every $g \in \mathrm{MinGen}(S_2)$.
+
+\end{proof}
+
+In particular, whenever $S_2 = \langle G \rangle$ with $G \subseteq \{0, \dots, a m\}$ finite, the inclusion $\mathrm{MinGen}(S_2) \subseteq G \subseteq \{0, \dots, a m\}$ holds automatically. Geometrically, the three clauses of \eqref{eq:15} express respectively that $\mathcal{L}_a^{\otimes m}$ is base-point-free at the cusp $P_2$ ($a m \in S_2$, keeping $j = 0$ in the slice), separates tangent vectors at the smooth origin $P_1$ ($a m - 1 \in S_2$, keeping $j = 1$ in the slice), and embeds the affine cusp chart $\mathrm{Spec}\, k[S_2]$ into the complementary projective chart $D_+(Z_0)$ (every minimal generator $g$ of $S_2$ appears as $a m - j$ for $j = a m - g \ge 0$). Our mixed-radix construction encodes \emph{every} $S$ into such a finite set $G_S$.
+
+\begin{lemma}[Ap\'ery-pinch mixed-radix encoding]\label{lem:3.2}
+
+Let $S \subseteq \mathbb{N}$ be a numerical semigroup with $1 \notin S$, and define $m \ge 2$, $q_r \ge 1$ ($1 \le r < m$), $Q \ge 1$, $M = (Q + 1) m$, $B = 2 M + 2$, $a = 2 Q B M + 4$, and the finite set $G_S$ of cardinality $m + 3$ by \eqref{eq:10} and \eqref{eq:11}. Set $S_2 = \langle G_S \rangle$. Then:
+
+\begin{enumerate}
+
+\item $S_2$ is a numerical semigroup with $1 \notin S_2$ and $\min(G_S) > a / 2 > 0$.
+
+\item For every integer $t \ge 1$ with $t \in S$, one has $a t \in S_2$, $a t - 1 \in S_2$, and $g \le a t$ for all $g \in G_S$.
+
+\item For every integer $t \in \mathbb{N}$ with $t \notin S$, one has $a t \notin S_2$ and $a t - 1 \notin S_2$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+Set $g_0 = a m$, $g_1 = a m - 1$, $g_2 = a m - B + 1$, $g_3 = a m - B$, and $g^{(r)} = a r + q_r B - 1$ for $1 \le r < m$, so $G_S = \{g_0, g_1, g_2, g_3\} \cup \{g^{(r)} : 1 \le r < m\}$. Since $m \ge 2$ and $Q = \max_{1 \le r < m} q_r \ge q_1 \ge 1$, we have $M = (Q + 1) m \ge 4$, $B = 2 M + 2 \ge 10$, and $a = 2 Q B M + 4 \ge 8 Q B + 4 > 2 Q B \ge 2 B$.
+
+(1) Because $m \ge 2$ and $2 B < a$, we have $g_3 = a m - B \ge 2 a - B > 3 a / 2 > a / 2$, and $g_3 < g_2 < g_1 < g_0$. For each $1 \le r < m$, one has $q_r B \ge B > 1$ and $q_r B \le Q B < a / 2$, so $a < g^{(r)} = a r + q_r B - 1 < a r + a \le a m = g_0$. Thus every element of $G_S$ lies in $(a / 2, a m]$; in particular $\min(G_S) > a / 2 \ge 42 > 1$, so $1 \notin S_2$, and all $m + 3$ listed elements of $G_S$ are pairwise distinct (as $g^{(r)} < a (m - 1) + a / 2 = a m - a / 2 < a m - B = g_3$, and $g^{(r)} < a r + a < g^{(r')}$ for $r < r'$). Finally, $S_2$ contains the consecutive positive integers $g_1 = a m - 1$ and $g_0 = a m$; every integer $N \ge (g_1 - 1) g_1$ writes as $N = q g_1 + \rho$ with $0 \le \rho < g_1$ and $q \ge g_1 - 1 \ge \rho$, so $N = (q - \rho) g_1 + \rho (g_1 + 1) = (q - \rho) g_1 + \rho g_0 \in S_2$. Therefore $\mathbb{N} \setminus S_2$ is finite and $S_2$ is a numerical semigroup.
+
+(2) Let $t \ge 1$ belong to $S$. Then $t \ge m$, so every $g \in G_S$ obeys $g \le g_0 = a m \le a t$. Write $t = k m + r$ with $0 \le r < m$. If $r = 0$, then $k \ge 1$, $a t = k g_0 \in S_2$, and $a t - 1 = g_1 + (k - 1) g_0 \in S_2$. If $1 \le r < m$, then $k \ge q_r \ge 1$ by \eqref{eq:14}, and direct expansion yields the two nonnegative integer combinations
+
+\begin{equation}\label{eq:16}
+a t - 1 = g^{(r)} + q_r g_3 + (k - q_r) g_0 \in S_2,
+\end{equation}
+
+\begin{equation}\label{eq:17}
+a t = g^{(r)} + (q_r - 1) g_3 + g_2 + (k - q_r) g_0 \in S_2,
+\end{equation}
+
+since $g^{(r)} + q_r g_3 = (a r + q_r B - 1) + q_r (a m - B) = a (q_r m + r) - 1$ and $g_2 = g_3 + 1$.
+
+(3) Let $t \notin S$. Then $t \ge 1$ (since $0 \in S$), and $t < M = (Q + 1) m$: if $t \ge M$, then $t = k m + r$ has $k \ge Q + 1 > q_r$ for all $1 \le r < m$, forcing $t \in S$ by \eqref{eq:14}. Suppose for a contradiction that $a t - e \in S_2$ with $e \in \{0, 1\}$. Expand $a t - e$ as a nonnegative integer combination of $G_S$:
+
+\begin{equation}\label{eq:18}
+a t - e = u_0 g_0 + u_1 g_1 + u_2 g_2 + u_3 g_3 + \sum_{r = 1}^{m - 1} v_r g^{(r)}
+\end{equation}
+
+with $u_0, u_1, u_2, u_3, v_r \in \mathbb{N}$. Put $U = u_0 + u_1 + u_2 + u_3$, $S_0 = \sum_{r = 1}^{m - 1} v_r$, $T = U + S_0$, $S_q = \sum_{r = 1}^{m - 1} v_r q_r$, $N = U m + \sum_{r = 1}^{m - 1} v_r r$, and $K = u_1 + u_2 (B - 1) + u_3 B + S_0$.
+
+\emph{Step 1 (Summand-count bound).} Since every generator $g \in G_S$ satisfies $2 g > a$, multiplying \eqref{eq:18} by $2$ gives $T a \le 2 (a t - e) \le 2 t a$, so $T \le 2 t \le 2 M$ (in fact $T \le 2 M - 2$).
+
+\emph{Step 2 (Coarse scale $a$).} Rearranging \eqref{eq:18} by collecting the multiples of $a$ gives the exact identity
+
+\begin{equation}\label{eq:19}
+a t + K = a N + (e + S_q B).
+\end{equation}
+
+Now $S_q \le Q S_0 \le Q T$, so $S_q B \le T Q B$, and since $B \ge 1$ and $Q \ge 1$ we also have $K \le (u_1 + u_2 + u_3 + S_0) B \le T B \le T Q B$. Because $T \le 2 M$ and $a = 2 Q B M + 4$, both remainders satisfy $K \le 2 Q B M = a - 4 < a$ and $e + S_q B \le 1 + 2 Q B M = a - 3 < a$. Hence $|K - (e + S_q B)| < a$, and reducing \eqref{eq:19} modulo $a$ forces $t = N$ and
+
+\begin{equation}\label{eq:20}
+e + S_q B = K = (u_2 + u_3) B + (u_1 + S_0 - u_2).
+\end{equation}
+
+\emph{Step 3 (Intermediate scale $B$).} From \eqref{eq:20} we obtain $S_q B \le e + S_q B \le (u_2 + u_3) B + (u_1 + S_0)$. Since $u_1 + S_0 \le T \le 2 t \le 2 M < 2 M + 2 = B$, we cannot have $S_q \ge u_2 + u_3 + 1$ (which would force $S_q B \ge (u_2 + u_3) B + B > (u_2 + u_3) B + u_1 + S_0$). Therefore $S_q \le u_2 + u_3 \le U$. Substituting $t = N$ then gives the nonnegative decomposition
+
+\begin{equation}\label{eq:21}
+t = U m + \sum_{r = 1}^{m - 1} v_r r = (U - S_q) m + \sum_{r = 1}^{m - 1} v_r (q_r m + r) = (U - S_q) m + \sum_{r = 1}^{m - 1} v_r w_r \in S,
+\end{equation}
+
+since $U - S_q \in \mathbb{N}$, $m \in S$, and every $w_r \in S$. This contradicts $t \notin S$ and completes the proof.
+
+\end{proof}
+
+Observe that the fine perturbation $e \in \{0, 1\}$ is absorbed together with $u_1 + S_0$ in Step 3 because $u_1 + S_0 \le 2 t \le 2 (M - 1) = B - 4$; this gives a simultaneous exclusion of \emph{both} $a t$ and $a t - 1$ from $S_2$ for every gap $t \notin S$, which is why $\mathcal{L}_a^{\otimes t}$ fails already to be globally generated (not merely to embed) whenever $t \notin S$. Table~\ref{tab:1} records the explicit Ap\'ery-pinch parameters produced by Lemma~\ref{lem:3.2} across seven representative numerical semigroups, including both symmetric and non-symmetric examples (writing $\mathrm{Ap}^+(S) = (w_1, \dots, w_{m - 1})$ for the ordered positive Ap\'ery tuple).
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit Ap\'ery-pinch parameters from Lemma~\ref{lem:3.2} for representative symmetric and non-symmetric numerical semigroups $S$ with $1 \notin S$, writing $\mathrm{Ap}^+(S) = (w_1, \dots, w_{m-1})$ and $I_S = [\min G_S, \max G_S]$.}\label{tab:1}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lccccclcccccl}
+\toprule
+$S$ & $m$ & $F$ & $c$ & $g$ & Sym & $\mathrm{Ap}^+(S)$ & $Q$ & $M$ & $B$ & $a$ & $|G_S|$ & $I_S$ \\
+\midrule
+$\langle 2, 3 \rangle$ & $2$ & $1$ & $2$ & $1$ & yes & $(3)$ & $1$ & $4$ & $10$ & $84$ & $5$ & $[93, 168]$ \\
+$\langle 2, 5 \rangle$ & $2$ & $3$ & $4$ & $2$ & yes & $(5)$ & $2$ & $6$ & $14$ & $340$ & $5$ & $[367, 680]$ \\
+$\langle 3, 4 \rangle$ & $3$ & $5$ & $6$ & $3$ & yes & $(4, 8)$ & $2$ & $9$ & $20$ & $724$ & $6$ & $[743, 2172]$ \\
+$\langle 3, 5 \rangle$ & $3$ & $7$ & $8$ & $4$ & yes & $(10, 5)$ & $3$ & $12$ & $26$ & $1876$ & $6$ & $[1953, 5628]$ \\
+$\langle 3, 4, 5 \rangle$ & $3$ & $2$ & $3$ & $2$ & no & $(4, 5)$ & $1$ & $6$ & $14$ & $172$ & $6$ & $[185, 516]$ \\
+$\langle 4, 6, 7 \rangle$ & $4$ & $9$ & $10$ & $5$ & yes & $(13, 6, 7)$ & $3$ & $16$ & $34$ & $3268$ & $7$ & $[3369, 13072]$ \\
+$\langle 4, 5, 11 \rangle$ & $4$ & $7$ & $8$ & $5$ & no & $(5, 10, 11)$ & $2$ & $12$ & $26$ & $1252$ & $7$ & $[1277, 5008]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Two-Chart Pinched Rational Monomial Curves and Sharp Low-Degree Witnesses}\label{sec:4}
+
+\subsection{Affine monomial cusps and two-chart gluing}\label{subsec:4.1}
+
+Let $k$ be a field and let $S$ be a numerical semigroup. Define the \emph{monomial semigroup algebra} $k[S] \subseteq k[T]$ to be the $k$-subalgebra consisting of all polynomials $f = \sum_{s \ge 0} a_s T^s \in k[T]$ such that $a_s = 0$ for all $s \notin S$. Since $0 \in S$ and $S$ is closed under addition, $k[S]$ is indeed a $k$-subalgebra of the integral domain $k[T]$, so $k[S]$ is an integral domain with evaluation augmentation $\mathrm{ev}_0 : k[S] \to k$, $f \mapsto f(0)$.
+
+\begin{proposition}[Birational localization and non-normality of {$k[S]$}]\label{prop:4.1}
+
+Let $k$ be a field and let $S$ be a numerical semigroup with conductor $c_0$, and set $c = \max(c_0, 1)$.
+
+\begin{enumerate}
+
+\item Inverting the single monomial $T^c \in k[S]$ induces a canonical isomorphism $k[S][T^{-c}] \xrightarrow{\sim} k[T, T^{-1}]$ of $k$-algebras; in particular, the induced scheme morphism $\mathrm{Spec}\, k[T, T^{-1}] \to \mathrm{Spec}\, k[S]$ is an open immersion onto the principal open $D(T^c)$, and $k[S]$ has fraction field $k(T)$.
+
+\item If $S \ne \mathbb{N}$, then $k[S]$ is not integrally closed in its fraction field.
+
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+(1) The inclusion $k[S] \hookrightarrow k[T] \hookrightarrow k[T, T^{-1}]$ maps $T^c$ to the unit $(T^{-1})^{-c}$, inducing a $k$-algebra map $\alpha : k[S][T^{-c}] \to k[T, T^{-1}]$. In the reverse direction, $T^{c + 1} \in k[S]$ since $c + 1 > c \ge c_0$, so the element $u = T^{c + 1} / T^c \in k[S][T^{-c}]$ is invertible with inverse $T^{2 c - 1} / T^{2 c}$ (as $2 c - 1 \ge c \ge c_0$ gives $T^{2 c - 1} \in k[S]$ and $T^{c + 1} T^{2 c - 1} = T^{3 c}$). The unique $k$-algebra map $\beta : k[T, T^{-1}] \to k[S][T^{-c}]$ sending $T \mapsto u$ satisfies $\alpha \circ \beta = \mathrm{id}$ (checked on $T$) and $\beta \circ \alpha = \mathrm{id}$ (for every $s \in S$, $u^s = T^{s + s c} / T^{s c} = T^s / 1$ in $k[S][T^{-c}]$ because $T^{s + s c} = T^s (T^c)^s$ in $k[S]$). Hence $\alpha$ is a $k$-algebra isomorphism, and $\mathrm{Spec}(\alpha)$ identifies $\mathrm{Spec}\, k[T, T^{-1}]$ with $D(T^c) \subseteq \mathrm{Spec}\, k[S]$.
+
+(2) If $S \ne \mathbb{N}$, then $1 \notin S$. In the fraction field $K = \mathrm{Frac}(k[S])$, the element $y = T^{c + 1} / T^c$ satisfies $y^c = T^{c (c + 1)} / T^{c^2} = T^c \in k[S]$, so $y$ is a root of the monic polynomial $Z^c - T^c \in k[S][Z]$ and is integral over $k[S]$. If $y = f / 1$ for some $f \in k[S]$, then $f \cdot T^c = T^{c + 1}$ in $k[S] \subseteq k[T]$, forcing $f = T$ and hence $1 \in S$, a contradiction. Thus $k[S]$ is not integrally closed.
+
+\end{proof}
+
+Now fix two numerical semigroups $S_1, S_2$ with $c_i = \max(c(S_i), 1)$ ($i = 1, 2$). Set $U_1 = \mathrm{Spec}\, k[S_1]$, $U_2 = \mathrm{Spec}\, k[S_2]$, and $W = \mathrm{Spec}\, k[T, T^{-1}]$, with the open immersions $f_i : W \hookrightarrow U_i$ onto $D(T^{c_i})$ from Proposition~\ref{prop:4.1}(1) and the involutive $k$-automorphism $\tau : W \xrightarrow{\sim} W$ induced by $T \mapsto T^{-1}$ ($\tau^2 = \mathrm{id}_W$). These form a two-chart scheme glue datum; denote the glued $k$-scheme by $p : X_k(S_1, S_2) \to \mathrm{Spec}\, k$, with open cover $X_k(S_1, S_2) = U_1 \cup U_2$ and overlap $U_1 \cap U_2 \cong W$, where a regular function $h_1(T) \in k[S_1]$ on $U_1$ restricts to $h_1(T) \in k[T, T^{-1}]$ and a regular function $h_2(u) \in k[S_2]$ on $U_2$ (writing $u$ for the variable of $k[S_2]$) restricts to $h_2(T^{-1}) \in k[T, T^{-1}]$. The augmentation $\mathrm{ev}_0 : k[S_1] \to k$ defines a $k$-rational origin $P_1 = \sigma : \mathrm{Spec}\, k \to U_1 \hookrightarrow X_k(S_1, S_2)$ with $p \circ \sigma = \mathrm{id}_{\mathrm{Spec}\, k}$, and similarly $\mathrm{ev}_0 : k[S_2] \to k$ defines the opposite point $P_2 : \mathrm{Spec}\, k \to U_2 \hookrightarrow X_k(S_1, S_2)$. Notice that $U_1$ contains every point of $X_k(S_1, S_2)$ except $P_2$ (since $\sqrt{(u^{c_2})} = \mathfrak{m}_{P_2} = \{h \in k[S_2] : h(0) = 0\}$), and $U_2$ contains every point except $P_1$.
+
+For every $a \in \mathbb{N}$, define a two-chart \v{C}ech cocycle $\mathcal{C}_a$ on the cover $\{U_1, U_2\}$ with transition units $g_{11} = g_{22} = 1$, $g_{12} = T^a \in \Gamma(W, \mathcal{O}_W)^\times$, and $g_{21} = T^{-a} \in \Gamma(W, \mathcal{O}_W)^\times$, and put $\mathcal{L}_a = \mathcal{F}(\mathcal{C}_a)$. Since $\mathcal{C}_{a b} = (\mathcal{C}_a)^b$ on the nose, Lemma~\ref{lem:2.1}(2) yields $\mathcal{L}_{a b} \cong \mathcal{L}_a^{\otimes b}$ for all $a, b \in \mathbb{N}$, and every $\mathcal{L}_a$ is invertible. Furthermore, the scheme $X_k(S_1, S_2)$ is integral: both affine charts $U_1, U_2$ are integral (as $k[S_1]$ and $k[S_2]$ are domains), their overlap $W = \mathrm{Spec}\, k[T, T^{-1}]$ is nonempty, so $X_k(S_1, S_2)$ is irreducible and reduced. Properness of $p$ follows automatically from Theorem~\ref{thm:1.2}(1) once we verify that every $\mathcal{L}_a$ ($a \ge 1$) has a very ample positive tensor power.
+
+\subsection{Global sections, base-point-freeness, and very ampleness on $X_k(S_1, S_2)$}\label{subsec:4.2}
+
+\begin{proposition}[Global sections, $S_{\mathrm{eff}}$, and $S_{\mathrm{gg}}$ on $X_k(S_1, S_2)$]\label{prop:4.2}
+Let $k$ be a field, let $S_1, S_2$ be numerical semigroups, and set $X = X_k(S_1, S_2)$.
+\begin{enumerate}
+\item For every $d \in \mathbb{N}$, global sections of $\mathcal{L}_d$ identify via Lemma~\ref{lem:2.1}(3) with pairs $(h_1(T), h_2(u)) \in k[S_1] \times k[S_2]$ obeying $h_1(T) = T^d h_2(T^{-1})$ in $k[T, T^{-1}]$, which form a $k$-vector space with monomial basis $\{\sigma_{d, j} = (T^j, u^{d - j}) : j \in H_{d, 1}(S_1, S_2)\}$, where $H_{d, 1}(S_1, S_2) = \{j \le d : j \in S_1 \text{ and } d - j \in S_2\}$.
+\item For every $a \ge 1$, the effective and finitely globally generated semigroups of $\mathcal{L}_a$ are given by \eqref{eq:7} and \eqref{eq:8}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Write $h_1(T) = \sum_{j \in S_1} \alpha_j T^j$ and $h_2(u) = \sum_{l \in S_2} \beta_l u^l$. In $k[T, T^{-1}]$, the Laurent expansion of $T^d h_2(T^{-1})$ is $\sum_{l \in S_2} \beta_l T^{d - l}$. Comparing coefficients of $T^r$ for each $r \in \mathbb{Z}$ forces $\alpha_j = 0$ for $j > d$, $\beta_l = 0$ for $l > d$, and $\alpha_j = \beta_{d - j}$ for all $0 \le j \le d$, with both vanishing unless $j \in S_1$ and $d - j \in S_2$. Since $H_{a m, 1}(S_1, S_2) = H_{a, m}(S_1, S_2)$, this yields the stated basis.
+
+(2) Since $\mathcal{L}_a^{\otimes m} \cong \mathcal{L}_{a m}$, the space $H^0(X, \mathcal{L}_{a m})$ is nonzero if and only if $H_{a, m}(S_1, S_2) \ne \emptyset$, proving \eqref{eq:7}. For \eqref{eq:8}, let $m \ge 1$ and set $d = a m \ge 1$. If $d \in S_1$ and $d \in S_2$, then both endpoint indices $0$ and $d$ lie in $H_{a, m}(S_1, S_2)$ (since $0 \in S_1 \cap S_2$). The section $\sigma_{d, 0} = (1, u^d)$ is the unit $1$ everywhere on $U_1$, while $\sigma_{d, d} = (T^d, 1)$ is the unit $1$ everywhere on $U_2$; since $X = U_1 \cup U_2$, the two sections $\{\sigma_{d, 0}, \sigma_{d, d}\}$ already globally generate $\mathcal{L}_d$, so $m \in S_{\mathrm{gg}}(X, \mathcal{L}_a)$. Conversely, suppose $m \in S_{\mathrm{gg}}(X, \mathcal{L}_a)$. Evaluation at $P_1 \in U_1$ produces a global section $(h_1, h_2)$ of $\mathcal{L}_d$ with $h_1(0) \ne 0$ (since any unit in a neighborhood of $P_1$ has nonzero value in the residue field $k$ at $P_1$); reading the $j = 0$ coefficient in part~(1) gives $0 \in H_{a, m}(S_1, S_2)$, so $d = d - 0 \in S_2$. Symmetrically, nonvanishing of a global section at $P_2 \in U_2$ gives $h_2(0) \ne 0$, hence $d \in H_{a, m}(S_1, S_2)$ and $d \in S_1$.
+
+\end{proof}
+
+To establish the reverse (necessity) direction of the very-ampleness formula \eqref{eq:9} uniformly in all characteristics, including positive characteristics dividing exponents of $S_i$, we isolate a characteristic-free first-order derivation lemma at the maximal ideal $\mathfrak{m}_0$ of $k[S]$ for any minimal generator $g \in \mathrm{MinGen}(S)$.
+
+\begin{lemma}[Characteristic-free minimal-generator derivation on localized {$k[S]$}]\label{lem:4.3}
+
+Let $k$ be a field, $S$ a numerical semigroup, and $g \in \mathrm{MinGen}(S)$. Let $w, w_0 \in k[S]$ satisfy $w(0) \ne 0$ and $w_0(0) \ne 0$; let $I$ be an index set, let $\Phi : k[Z_l : l \in I] \to k[S][w^{-1}]$ be a $k$-algebra map, and let $s_l \in k[S]$ ($l \in I$) satisfy $\Phi(Z_l) \cdot w_0 = s_l$ in $k[S][w^{-1}]$. If $\Phi(P) = T^g \cdot u$ for some $P \in k[Z_l : l \in I]$ and some unit $u \in (k[S][w^{-1}])^\times$ (in particular, if $\Phi$ is surjective), then either $[T^g] w_0 \ne 0$ or $[T^g] s_l \ne 0$ for some $l \in I$, where $[T^g] f$ is the coefficient of $T^g$ in $f \in k[S] \subseteq k[T]$.
+
+\end{lemma}
+
+\begin{proof}
+
+Because $g \in \mathrm{MinGen}(S)$ cannot be written as $p + q$ with $p, q \in S \setminus \{0\}$, Cauchy multiplication in $k[S]$ gives the exact Leibniz rule
+
+\begin{equation}\label{eq:22}
+[T^g](f_1 f_2) = f_1(0) \cdot [T^g] f_2 + ([T^g] f_1) \cdot f_2(0) \qquad (f_1, f_2 \in k[S]),
+\end{equation}
+
+with zero characteristic hypothesis. Since $w(0) \in k^\times$, the augmentation $\mathrm{ev}_0 : k[S] \to k$ extends uniquely to a $k$-algebra map $\mathrm{ev} : k[S][w^{-1}] \to k$. By the quotient rule attached to \eqref{eq:22}, the functional $D : k[S][w^{-1}] \to k$ defined by
+
+\begin{equation}\label{eq:23}
+D\Bigl(\frac{f}{w^n}\Bigr) = \frac{[T^g] f - \mathrm{ev}(f / w^n) \cdot [T^g](w^n)}{w(0)^n} \qquad (f \in k[S],\ n \in \mathbb{N})
+\end{equation}
+
+is well-defined (if $w^m (f_1 w^{n_2} - f_2 w^{n_1}) = 0$, applying \eqref{eq:22} and cancelling $w(0)^m \ne 0$ gives equality), vanishes on $k$ (since $g \ge 1$), agrees with $[T^g]$ on $k[S]$, is $k$-linear, and satisfies $D(z_1 z_2) = \mathrm{ev}(z_1) D(z_2) + D(z_1) \mathrm{ev}(z_2)$ for all $z_1, z_2 \in k[S][w^{-1}]$. Suppose for a contradiction that $[T^g] w_0 = 0$ and $[T^g] s_l = 0$ for all $l \in I$. Applying $D$ to $\Phi(Z_l) w_0 = s_l$ yields $D(\Phi(Z_l)) w_0(0) + \mathrm{ev}(\Phi(Z_l)) \cdot 0 = 0$, so $D(\Phi(Z_l)) = 0$ (as $w_0(0) \ne 0$). By structural induction on $P \in k[Z_l : l \in I]$ using $D|_k = 0$, additivity, and the Leibniz rule, $D(\Phi(P)) = 0$. On the other hand, $\Phi(P) = T^g u$ gives $D(\Phi(P)) = \mathrm{ev}(T^g) D(u) + D(T^g) \mathrm{ev}(u) = 0 + 1 \cdot \mathrm{ev}(u) = \mathrm{ev}(u)$, which is nonzero because $u$ is a unit. This contradiction completes the proof.
+
+\end{proof}
+
+\begin{proposition}[Exact very-ampleness criterion on $X_k(S_1, S_2)$]\label{prop:4.4}
+Let $k$ be a field, let $S_1, S_2$ be numerical semigroups, and let $a, m \ge 1$. On $X = X_k(S_1, S_2)$, the sheaf $\mathcal{L}_a^{\otimes m} \cong \mathcal{L}_{a m}$ is very ample over $k$ if and only if $a m \in S_1$, $a m \in S_2$, $\langle H_{a, m}(S_1, S_2) \rangle = S_1$, and $\langle H_{a, m}^{\mathrm{op}}(S_1, S_2) \rangle = S_2$. In particular, $\mathcal{L}_a$ is ample over $k$ and $X$ is proper over $k$.
+\end{proposition}
+
+\begin{proof}
+
+Set $d = a m \ge 1$ and $H = H_{a, m}(S_1, S_2) \subseteq \{0, \dots, d\}$.
+
+\emph{Sufficiency.} Assume $d \in S_1 \cap S_2$, $\langle H \rangle = S_1$, and $\langle H^{\mathrm{op}} \rangle = S_2$. Enumerate the finite nonempty set $H$ as $\{j_0, \dots, j_n\}$ (containing both $0$ and $d$), and let $\varphi : X \to \mathbb{P}^n_k$ be the $k$-morphism defined by the monomial basis sections $\sigma_{d, j_0}, \dots, \sigma_{d, j_n}$ of $\mathcal{L}_d$, which cover $X$ because $\sigma_{d, 0}$ and $\sigma_{d, d}$ already cover $U_1$ and $U_2$. Then $\varphi^* \mathcal{O}_{\mathbb{P}^n_k}(1) \cong \mathcal{L}_d$. To prove that $\varphi$ is a closed immersion, we verify on each standard affine chart $D_+(Z_l) \cong \mathrm{Spec}\, k[T_{lr} : r \ne l]$ ($l = 0, \dots, n$) that $\varphi^{-1}(D_+(Z_l))$ is affine and the induced $k$-algebra map $\Phi_l : k[T_{lr} : r \ne l] \to \Gamma(X, \varphi^{-1}(D_+(Z_l)))$ is surjective, splitting into three cases on $j = j_l$:
+
+\begin{itemize}
+
+\item \emph{Case 1: $j_l = 0$.} On $U_1$ the section $\sigma_{d, 0}$ is $1$ (nowhere vanishing), while on $U_2$ it is $u^d$ (vanishing at $P_2$ since $d \ge 1$). Hence $\varphi^{-1}(D_+(Z_l)) = U_1 = \mathrm{Spec}\, k[S_1]$, and $\Phi_l$ sends $T_{lr} \mapsto T^{j_r} \in k[S_1]$ for each $r \ne l$. Because $j_l = 0$ and $\langle H \rangle = S_1$, every $s \in S_1$ is a finite sum of elements $j_r$ with $r \ne l$, so $T^s$ lies in the image of $\Phi_l$. As $\{T^s : s \in S_1\}$ spans $k[S_1]$ over $k$, $\Phi_l$ is surjective.
+
+\item \emph{Case 2: $j_l = d$.} Symmetrically, $\sigma_{d, d} = (T^d, 1)$ vanishes at $P_1$ and nowhere on $U_2$, so $\varphi^{-1}(D_+(Z_l)) = U_2 = \mathrm{Spec}\, k[S_2]$ and $\Phi_l$ sends $T_{lr} \mapsto u^{d - j_r} \in k[S_2]$. Since $\langle H^{\mathrm{op}} \rangle = S_2$, every $u^s$ ($s \in S_2$) lies in the image of $\Phi_l$, and $\Phi_l$ is surjective.
+
+\item \emph{Case 3: $0 < j_l < d$.} Then $\sigma_{d, j_l} = (T^{j_l}, u^{d - j_l})$ vanishes at both $P_1$ and $P_2$ and nowhere on $W$, so $\varphi^{-1}(D_+(Z_l)) = W = \mathrm{Spec}\, k[T, T^{-1}]$, and $\Phi_l$ sends $T_{lr} \mapsto T^{j_r - j_l} \in k[T, T^{-1}]$. Let $G \subseteq \mathbb{Z}$ be the additive submonoid generated by $\{j_r - j_l : r \in \{0, \dots, n\}\}$. Because $0 \in H$ and $d \in H$ with $0 < j_l < d$, both $-j_l \in G$ and $d - j_l \in G$, whence $j_l = j_l (d - j_l) + (d - j_l - 1) (-j_l) \in G$ (as $d - j_l \ge 1$). Thus every $h \in H$ obeys $h = (h - j_l) + j_l \in G$, so $S_1 = \langle H \rangle \subseteq G$. Choosing $q \ge 1$ with $q j_l \ge c(S_1) + 1$ puts both $q j_l + 1$ and $q j_l - 1$ into $S_1 \subseteq G$, giving $1 = (q j_l + 1) + q (-j_l) \in G$ and $-1 = (q j_l - 1) + q (-j_l) \in G$. Hence both $T$ and $T^{-1}$ lie in $\mathrm{im}(\Phi_l)$, so $\Phi_l$ is surjective.
+
+\end{itemize}
+
+Thus $\varphi$ is a closed immersion and $\mathcal{L}_{a m}$ is very ample over $k$. In particular, picking $m \ge 1$ large enough that $a m \ge c(S_1) + c(S_2) + \max(\{0\} \cup \mathrm{MinGen}(S_1) \cup \mathrm{MinGen}(S_2))$ ensures $d = a m \in S_1 \cap S_2$, every $g \in \mathrm{MinGen}(S_1)$ obeys $d - g \ge c(S_2)$ (so $g \in H$), and every $g' \in \mathrm{MinGen}(S_2)$ obeys $d - g' \ge c(S_1)$ (so $d - g' \in H$ and $g' \in H^{\mathrm{op}}$). Therefore $\mathcal{L}_a$ is ample over $k$ for every $a \ge 1$, and $X$ is proper over $k$ by Theorem~\ref{thm:1.2}(1).
+
+\emph{Necessity.} Assume $\mathcal{L}_d$ is very ample over $k$, realized by a closed $k$-immersion $\iota : X \hookrightarrow \mathbb{P}^N_k$ with $\iota^* \mathcal{O}_{\mathbb{P}^N_k}(1) \cong \mathcal{L}_d$. By Theorem~\ref{thm:1.2}(1), $m \in S_{\mathrm{gg}}(X, \mathcal{L}_a)$, so $d \in S_1 \cap S_2$ by Proposition~\ref{prop:4.2}(2). Next let $g \in \mathrm{MinGen}(S_1)$; we prove $g \in H$. Choose $l_0 \in \{0, \dots, N\}$ such that $P_1$ lies in the affine open $V = \iota^{-1}(D_+(Z_{l_0}))$, and transport the $N + 1$ coordinate sections $Z_0, \dots, Z_N$ of $\mathcal{O}_{\mathbb{P}^N_k}(1)$ along $\iota^*$ and $\iota^* \mathcal{O}_{\mathbb{P}^N_k}(1) \cong \mathcal{L}_d$ to global sections $\tau_0, \dots, \tau_N$ of $\mathcal{L}_d$. Write the $U_1$ component of $\tau_l$ as $s_l \in k[S_1]$ ($l = 0, \dots, N$) and set $w_0 = s_{l_0}$. Comparing the local trivializations of $\mathcal{L}_d$ and $\iota^* \mathcal{O}_{\mathbb{P}^N_k}(1)$ on $U_1 \cap V$ yields a unit $u_0 \in \Gamma(U_1 \cap V, \mathcal{O}_X)^\times$ such that $s_l|_{U_1 \cap V} = u_0 \cdot \iota^\sharp(Z_l / Z_{l_0})|_{U_1 \cap V}$ for every $l$; setting $l = l_0$ gives $w_0|_{U_1 \cap V} = u_0$ (hence $w_0(0) \ne 0$ since $P_1 \in U_1 \cap V$) and therefore $\iota^\sharp(Z_l / Z_{l_0})|_{U_1 \cap V} \cdot w_0|_{U_1 \cap V} = s_l|_{U_1 \cap V}$ for all $l \ne l_0$. Since the principal opens of affine $V$ (respectively $U_1$) form a basis, pick $h \in \Gamma(V, \mathcal{O}_V)$ with $P_1 \in D_V(h) \subseteq U_1 \cap V$, and then pick $w \in k[S_1]$ with $P_1 \in D_{U_1}(w) \subseteq D_V(h)$ (so $w(0) \ne 0$). Because $\Gamma(D_V(h), \mathcal{O}_X) \cong \Gamma(V, \mathcal{O}_V)[h^{-1}]$, there exist $K \in \mathbb{N}$ and $r_V \in \Gamma(V, \mathcal{O}_V)$ with $T^g|_{D_V(h)} \cdot h^K|_{D_V(h)} = r_V|_{D_V(h)}$. Denote by $\Phi : k[T_{l_0, l} : l \ne l_0] \to k[S_1][w^{-1}]$ the composition of the surjective chart homomorphism $k[T_{l_0, l} : l \ne l_0] \twoheadrightarrow \Gamma(V, \mathcal{O}_V)$ with restriction to $D_{U_1}(w) \cong \mathrm{Spec}\, k[S_1][w^{-1}]$, and choose preimages $P_r, P_h$ of $r_V, h$. Then $\Phi(T_{l_0, l}) w_0 = s_l$ for all $l \ne l_0$, $\Phi(P_h)$ is a unit in $k[S_1][w^{-1}]$ (as $D_{U_1}(w) \subseteq D_V(h)$), and $T^g \cdot \Phi(P_h)^K = \Phi(P_r)$ gives $\Phi(P_r) = T^g \cdot u$ with the unit $u = \Phi(P_h)^K$. Lemma~\ref{lem:4.3} therefore produces $l \in \{0, \dots, N\}$ with $[T^g] s_l \ne 0$, and Proposition~\ref{prop:4.2}(1) implies $g \in H$. Thus $\mathrm{MinGen}(S_1) \subseteq H$ and $\langle H \rangle = S_1$; swapping $(U_1, S_1)$ and $(U_2, S_2)$ gives $\langle H^{\mathrm{op}} \rangle = S_2$.
+
+\end{proof}
+
+\subsection{Proofs of Theorem~\ref{thm:1.3} and Theorem~\ref{thm:1.1}, and sharp low-degree separation}\label{subsec:4.3}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1.3} and Theorem~\ref{thm:1.1}]
+
+Part (1) of Theorem~\ref{thm:1.3} combines Proposition~\ref{prop:4.1}, Proposition~\ref{prop:4.2}, and Proposition~\ref{prop:4.4}. For part (2), let $S$ be any numerical semigroup with $1 \notin S$, and let $G_S$, $a \ge 1$, and $S_2 = \langle G_S \rangle$ be given by Lemma~\ref{lem:3.2}. Form $X = X_k(\mathbb{N}, S_2)$ with the ample invertible sheaf $\mathcal{L} = \mathcal{L}_a$. By \eqref{eq:8}, \eqref{eq:9}, and Lemma~\ref{lem:3.1}, for every $t \ge 1$:
+
+\begin{itemize}
+
+\item if $t \in S$, then Lemma~\ref{lem:3.2}(2) gives $a t \in S_2$, $a t - 1 \in S_2$, and $g \le a t$ for every $g \in \mathrm{MinGen}(S_2) \subseteq G_S$, so $t \in S_{\mathrm{va}}(X, \mathcal{L}) \subseteq S_{\mathrm{gg}}(X, \mathcal{L})$;
+
+\item if $t \notin S$, then Lemma~\ref{lem:3.2}(3) gives $a t \notin S_2$, so $t \notin S_{\mathrm{gg}}(X, \mathcal{L})$ and hence $t \notin S_{\mathrm{va}}(X, \mathcal{L})$.
+
+\end{itemize}
+
+Since $0$ lies in all three sets, $S_{\mathrm{va}}(X, \mathcal{L}) = S_{\mathrm{gg}}(X, \mathcal{L}) = S$, and since $1 \notin S_2$ the affine open chart $U_2 \cong \mathrm{Spec}\, k[S_2]$ has non-integrally-closed coordinate ring by Proposition~\ref{prop:4.1}(2). If instead $1 \in S$, then $S = \mathbb{N}$ (as $0 \in S$ and $S$ is additively closed), which is realized simultaneously by $(\mathbb{P}^1_k, \mathcal{O}_{\mathbb{P}^1_k}(1))$ (with $k$-rational point $[1 : 0]$) by Theorem~\ref{thm:1.2}(2). Combining this with $(2) \Rightarrow (1)$ (trivial) and $(1) \Rightarrow (3)$ (Theorem~\ref{thm:1.2}(1)) completes the proof of Theorem~\ref{thm:1.1}.
+
+It remains to verify the sharp low-degree assertions of Theorem~\ref{thm:1.3}(3), using Lemma~\ref{lem:3.1} and \eqref{eq:7}--\eqref{eq:9}.
+
+\begin{enumerate}
+
+\item \emph{$(X_k(\mathbb{N}, \langle 3, 4 \rangle), \mathcal{L}_1)$.} Here $\langle 3, 4 \rangle = \{0, 3, 4\} \cup \mathbb{Z}_{\ge 6}$ has minimal generators $\{3, 4\}$. For every $m \ge 1$, the index $j = m$ lies in $H_{1, m}(\mathbb{N}, \langle 3, 4 \rangle)$ because $m - m = 0 \in \langle 3, 4 \rangle$, so $S_{\mathrm{eff}}(\mathcal{L}_1) = \mathbb{N}$. By \eqref{eq:8}, $S_{\mathrm{gg}}(\mathcal{L}_1) = \langle 3, 4 \rangle$. By Lemma~\ref{lem:3.1}, $m \ge 1$ lies in $S_{\mathrm{va}}(\mathcal{L}_1)$ if and only if $m \in \langle 3, 4 \rangle$, $m - 1 \in \langle 3, 4 \rangle$, and $4 \le m$: this fails at $m \in \{1, 2, 3, 5, 6\}$ (at $m = 3$ since $2 \notin \langle 3, 4 \rangle$ and $4 \nleq 3$; at $m = 6$ since $5 \notin \langle 3, 4 \rangle$) and holds at $m = 4$ (as $4, 3 \in \langle 3, 4 \rangle$) and all $m \ge 7$ (as $m - 1 \ge 6$). Thus $S_{\mathrm{va}}(\mathcal{L}_1) = \{0, 4\} \cup \mathbb{Z}_{\ge 7}$, which is non-ordinary and strictly smaller than $\langle 3, 4 \rangle \subsetneq \mathbb{N}$.
+
+\item \emph{$(X_k(\mathbb{N}, \langle 3, 4 \rangle), \mathcal{L}_2)$ and non-realizability at $a = 1$.} Again $S_{\mathrm{eff}}(\mathcal{L}_2) = \mathbb{N}$. By \eqref{eq:8}, $m \ge 1$ lies in $S_{\mathrm{gg}}(\mathcal{L}_2)$ if and only if $2 m \in \langle 3, 4 \rangle$, which fails at $m = 1$ ($2 \notin \langle 3, 4 \rangle$) and holds at $m = 2$ ($4 \in \langle 3, 4 \rangle$) and all $m \ge 3$ ($2 m \ge 6$), giving $S_{\mathrm{gg}}(\mathcal{L}_2) = \{0\} \cup \mathbb{Z}_{\ge 2}$. By Lemma~\ref{lem:3.1}, $m \ge 1$ lies in $S_{\mathrm{va}}(\mathcal{L}_2)$ if and only if $2 m \in \langle 3, 4 \rangle$, $2 m - 1 \in \langle 3, 4 \rangle$, and $4 \le 2 m$: at $m = 2$ we have $4, 3 \in \langle 3, 4 \rangle$ (embedding $X_k(\mathbb{N}, \langle 3, 4 \rangle)$ as the rational cuspidal plane quartic $Z_0^3 Z_2 = Z_1^4$ in $\mathbb{P}^2_k$ via $H_{2, 2} = \{0, 1, 4\}$); at $m = 3$ we have $2 m - 1 = 5 \notin \langle 3, 4 \rangle$ (so $H_{2, 3} = \{0, 2, 3, 6\}$ is base-point-free but fails to separate tangent vectors at $P_1$); and for all $m \ge 4$ we have $2 m - 1 \ge 7$. Hence $S_{\mathrm{va}}(\mathcal{L}_2) = \{0, 2\} \cup \mathbb{Z}_{\ge 4} = \langle 2, 5 \rangle$. If $a = 1$ realized $\langle 2, 5 \rangle$ on any $X_k(S_1, S_2)$, then $2 \in S_{\mathrm{va}}(\mathcal{L}_1)$ would force $H_{1, 2}(S_1, S_2) \subseteq \{0, 1, 2\}$ to contain $2$ and generate $S_1$; if $1 \notin H_{1, 2}$ then $\langle H_{1, 2} \rangle \subseteq 2 \mathbb{N}$ could not have finite complement in $\mathbb{N}$, so $1 \in H_{1, 2}$, forcing $1 \in S_1$ and $1 = 2 - 1 \in S_2$, whence $S_1 = S_2 = \mathbb{N}$ and $S_{\mathrm{va}}(\mathcal{L}_1) = \mathbb{N} \ne \langle 2, 5 \rangle$. Thus $a = 2$ is strictly minimal across all two-chart pinched monomial curves.
+
+\item \emph{$(X_k(\mathbb{N}, \langle 4, 9, 10 \rangle), \mathcal{L}_5)$ and single-cusp minimality of $a = 5$.} The semigroup $S_2 = \langle 4, 9, 10 \rangle$ has elements $\{0, 4, 8, 9, 10, 12, 13, 14\} \cup \mathbb{Z}_{\ge 16}$ (gaps $\{1, 2, 3, 5, 6, 7, 11, 15\}$) and minimal generators $\{4, 9, 10\}$. Checking $5 m \in S_2$ yields $5 \notin S_2$, $10 \in S_2$, $15 \notin S_2$, and $5 m \ge 20 \in S_2$ for all $m \ge 4$, so $S_{\mathrm{gg}}(\mathcal{L}_5) = \{0, 2\} \cup \mathbb{Z}_{\ge 4} = \langle 2, 5 \rangle$. For $S_{\mathrm{va}}(\mathcal{L}_5)$, at $m = 2$ one has $10 \in S_2$, $9 \in S_2$, and $\max\{4, 9, 10\} = 10 \le 10$, while for every $m \ge 4$ one has $5 m - 1 \ge 19 \in S_2$, so $S_{\mathrm{va}}(\mathcal{L}_5) = \langle 2, 5 \rangle$ as well. Conversely, suppose a single-cusp curve $X_k(\mathbb{N}, S_2)$ had $S_{\mathrm{va}}(\mathcal{L}_a) = S_{\mathrm{gg}}(\mathcal{L}_a) = \langle 2, 5 \rangle$ for some $1 \le a \le 4$. Then $2 \in S_{\mathrm{va}}(\mathcal{L}_a)$ forces $2 a \in S_2$ and $2 a - 1 \in S_2$, while $1, 3 \notin S_{\mathrm{gg}}(\mathcal{L}_a)$ force $a \notin S_2$ and $3 a \notin S_2$. For $a = 1$, $2 a - 1 = 1 \in S_2$ contradicts $a = 1 \notin S_2$. For $a = 2$, $2 a - 1 = 3 \in S_2$ yields $3 a = 6 = 3 + 3 \in S_2$, contradiction. For $a = 3$, $2 a - 1 = 5 \in S_2$ forces $4 \notin S_2$ (else $9 = 4 + 5 \in S_2$), $3 \notin S_2$, $2 \notin S_2$ (else $6$ and $9 = 5 + 2 + 2 \in S_2$), and $1 \notin S_2$, so $S_2 \cap \{1, \dots, 6\} = \{5, 6\}$; since $2 \in S_{\mathrm{va}}(\mathcal{L}_3)$ implies $\mathrm{MinGen}(S_2) \subseteq \{1, \dots, 6\}$, this forces $S_2 = \langle 5, 6 \rangle$, for which $5 a - 1 = 14 \notin \langle 5, 6 \rangle$, contradicting $5 \in S_{\mathrm{va}}(\mathcal{L}_3)$. Finally, for $a = 4$, one has $7, 8 \in S_2$ and $4, 12 \notin S_2$, whence $1, 2, 3, 4, 5, 6 \notin S_2$ (since $5 + 7 = 12$, $6 + 6 = 12$, $3 \cdot 4 = 12$, $4 \cdot 3 = 12$, $6 \cdot 2 = 12$), so $\mathrm{MinGen}(S_2) \subseteq \{1, \dots, 8\}$ forces $S_2 = \langle 7, 8 \rangle$, which gives $5 a - 1 = 19 \notin \langle 7, 8 \rangle$, contradicting $5 \in S_{\mathrm{va}}(\mathcal{L}_4)$. Thus $a = 5$ is strictly minimal.
+
+\end{enumerate}
+
+\end{proof}
+
+Table~\ref{tab:2} compares nine low-degree polarized pinched monomial curves $(X_k(S_1, S_2), \mathcal{L}_a)$ computed directly from \eqref{eq:7}--\eqref{eq:9}. They include all three minimal single-cusp degree-$5$ simultaneous realizations of $\langle 2, 5 \rangle$ ($S_2 = \langle 4, 9, 10 \rangle$, $\langle 7, 9, 10 \rangle$, and $\langle 8, 9, 10 \rangle$), the minimal two-generator single-cusp simultaneous realization ($a = 9$, $S_2 = \langle 6, 11 \rangle$), a two-cusp realization of $\langle 2, 5 \rangle$ ($S_1 = \langle 3, 4 \rangle$, $S_2 = \langle 3, 7 \rangle$, $a = 5$), and a two-cusp example with non-ordinary $S_{\mathrm{gg}}$ and two separated gaps below the conductor in $S_{\mathrm{va}}$ ($S_1 = \langle 2, 5 \rangle$, $S_2 = \langle 3, 7 \rangle$, $a = 1$). Observe that for $X_k(\mathbb{N}, S_2)$ the Ap\'ery-pinch formula of Table~\ref{tab:1} gives $a = 340$ for $\langle 2, 5 \rangle$, whereas the optimal ad hoc choice reduces the degree to $a = 2$ (for $S_{\mathrm{va}}$) and $a = 5$ (for $S_{\mathrm{va}} = S_{\mathrm{gg}}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact positivity semigroups $S_{\mathrm{eff}}(\mathcal{L}_a)$, $S_{\mathrm{gg}}(\mathcal{L}_a)$, and $S_{\mathrm{va}}(\mathcal{L}_a)$ on polarized two-chart pinched rational monomial curves $(X_k(S_1, S_2), \mathcal{L}_a)$ over any field $k$ (Propositions~\ref{prop:4.2} and~\ref{prop:4.4}).}\label{tab:2}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{llclll}
+\toprule
+$S_1$ & $S_2$ & $a$ & $S_{\mathrm{eff}}(\mathcal{L}_a)$ & $S_{\mathrm{gg}}(\mathcal{L}_a)$ & $S_{\mathrm{va}}(\mathcal{L}_a)$ \\
+\midrule
+$\mathbb{N}$ & $\langle 3, 4 \rangle$ & $1$ & $\mathbb{N}$ & $\{0, 3, 4\} \cup \mathbb{Z}_{\ge 6}$ & $\{0, 4\} \cup \mathbb{Z}_{\ge 7}$ \\
+$\mathbb{N}$ & $\langle 3, 4 \rangle$ & $2$ & $\mathbb{N}$ & $\{0\} \cup \mathbb{Z}_{\ge 2}$ & $\langle 2, 5 \rangle = \{0, 2\} \cup \mathbb{Z}_{\ge 4}$ \\
+$\mathbb{N}$ & $\langle 4, 9, 10 \rangle$ & $5$ & $\mathbb{N}$ & $\langle 2, 5 \rangle$ & $\langle 2, 5 \rangle$ \\
+$\mathbb{N}$ & $\langle 7, 9, 10 \rangle$ & $5$ & $\mathbb{N}$ & $\langle 2, 5 \rangle$ & $\langle 2, 5 \rangle$ \\
+$\mathbb{N}$ & $\langle 8, 9, 10 \rangle$ & $5$ & $\mathbb{N}$ & $\langle 2, 5 \rangle$ & $\langle 2, 5 \rangle$ \\
+$\mathbb{N}$ & $\langle 6, 11 \rangle$ & $9$ & $\mathbb{N}$ & $\langle 2, 5 \rangle$ & $\langle 2, 5 \rangle$ \\
+$\langle 3, 4 \rangle$ & $\langle 3, 4 \rangle$ & $1$ & $\langle 3, 4 \rangle$ & $\langle 3, 4 \rangle$ & $\{0, 7\} \cup \mathbb{Z}_{\ge 10}$ \\
+$\langle 3, 4 \rangle$ & $\langle 3, 7 \rangle$ & $5$ & $\{0\} \cup \mathbb{Z}_{\ge 2}$ & $\{0\} \cup \mathbb{Z}_{\ge 2}$ & $\langle 2, 5 \rangle$ \\
+$\langle 2, 5 \rangle$ & $\langle 3, 7 \rangle$ & $1$ & $\{0\} \cup \mathbb{Z}_{\ge 2}$ & $\{0, 6, 7, 9, 10\} \cup \mathbb{Z}_{\ge 12}$ & $\{0, 12, 14, 15\} \cup \mathbb{Z}_{\ge 17}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Normal Projective Toric Dichotomy and Terminal Lattice Simplices}\label{sec:5}
+
+\subsection{Lattice polytopes and the Ewald--Wessels bound}\label{subsec:5.1}
+
+For $d \in \mathbb{N}$, we represent a lattice polytope $P$ in $\mathbb{Z}^d$ by a finite nonempty set $V_P \subset \mathbb{Z}^d$ (containing all vertices of $P$). Its rational convex hull consists of all $x \in \mathbb{Q}^d$ of the form $x = \sum_{u \in V_P} w_u u$ with $w_u \in \mathbb{Q}_{\ge 0}$ and $\sum_{u \in V_P} w_u = 1$. For $m \in \mathbb{N}$, a lattice point $y \in \mathbb{Z}^d$ belongs to the $m$-th dilate $m P$ if $y = \sum_{u \in V_P} w_u u$ with $w_u \in \mathbb{Q}_{\ge 0}$ and $\sum_{u \in V_P} w_u = m$. For $v \in V_P$, observe that $z + m v \in m P$ if and only if
+
+\begin{equation}\label{eq:24}
+z = \sum_{u \in V_P} w_u (u - v) \qquad \text{for some } w_u \in \mathbb{Q}_{\ge 0} \text{ with } \sum_{u \in V_P} w_u \le m,
+\end{equation}
+
+since any deficit $m - \sum_{u \in V_P} w_u \ge 0$ can be placed on the zero term $u = v$. A point $v \in V_P$ is a \emph{vertex} of $P$ if there exists a linear functional $\ell \in (\mathbb{Q}^d)^\vee$ with $\ell(v) < \ell(u)$ for all $u \in V_P \setminus \{v\}$; a lattice point $y \in \mathbb{Z}^d$ belongs to the tangent cone $\mathrm{cone}(P - v)$ if $y = \sum_{u \in V_P} w_u (u - v)$ with $w_u \in \mathbb{Q}_{\ge 0}$; $P$ is \emph{full-dimensional} if $\{u - v : u \in V_P\}$ spans $\mathbb{Q}^d$ for some (equivalently, every) $v \in V_P$; and the $m$-th dilate $m P$ is \emph{very ample} if for every vertex $v$ of $P$, the shifted lattice set $\Lambda_m(P, v) = \{z \in \mathbb{Z}^d : z + m v \in m P\}$ generates $\mathrm{cone}(P - v) \cap \mathbb{Z}^d$ as an additive submonoid.
+
+\begin{lemma}[Monotonicity of very ample dilates]\label{lem:5.1}
+
+Let $P$ be a lattice polytope in $\mathbb{Z}^d$. If $m_1 \le m_2$ in $\mathbb{N}$ and $m_1 P$ is very ample, then $m_2 P$ is very ample.
+
+\end{lemma}
+
+\begin{proof}
+
+Immediate from \eqref{eq:24}: for every vertex $v \in V_P$, $\sum_{u \in V_P} w_u \le m_1$ implies $\sum_{u \in V_P} w_u \le m_2$, so $\Lambda_{m_1}(P, v) \subseteq \Lambda_{m_2}(P, v)$ and hence $\langle \Lambda_{m_1}(P, v) \rangle \subseteq \langle \Lambda_{m_2}(P, v) \rangle$.
+
+\end{proof}
+
+To keep the classification completely self-contained, we next give a direct proof of the Ewald--Wessels theorem \cite{EwaldWessels1991} using rational Caratheodory reduction, Cramer's adjugate formula, and a finite modular pigeonhole lemma.
+
+\begin{lemma}[Finite modular pigeonhole lemma]\label{lem:5.2}
+
+Let $d \ge 2$, let $D \in \mathbb{N}$, and let $a_1, \dots, a_d \in \mathbb{N}$ satisfy $a_j \ge 1$ for all $j$, $\sum_{j = 1}^d a_j < D$, and $\gcd(D, a_1, \dots, a_d) = 1$. Then there exists an integer $k$ with $1 \le k \le D - 2$ such that:
+
+\begin{enumerate}
+
+\item $(k a_j) \bmod D \le D - a_j$ for every $j \in \{1, \dots, d\}$;
+
+\item $(k a_{j_1}) \bmod D > 0$ for some $j_1 \in \{1, \dots, d\}$; and
+
+\item $(k a_{j_2}) \bmod D < D - a_{j_2}$ for some $j_2 \in \{1, \dots, d\}$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+Note first that $D > \sum_{j = 1}^d a_j \ge d \ge 2$ and $1 \le a_j < D$ for every $j$. Set $I = \{1, 2, \dots, D - 2\}$, so $\mathrm{card}(I) = D - 2 \ge 1$. For a fixed integer $a$ with $1 \le a < D$, put $g = \gcd(a, D) \ge 1$, $a' = a / g \ge 1$, and $D' = D / g > a'$, so $\gcd(a', D') = 1$. On the set $B(a) = \{k \in \{0, \dots, D - 1\} : (k a) \bmod D > D - a\}$, the condition $(k a) \bmod D = g ((k a') \bmod D') > g (D' - a')$ forces $((k \bmod D') a') \bmod D' \in \{D' - a' + 1, \dots, D' - 1\}$, while $\lfloor k / D' \rfloor \in \{0, \dots, g - 1\}$. The map $k \mapsto (((k \bmod D') a') \bmod D', \lfloor k / D' \rfloor)$ is injective on $B(a)$ because $\gcd(a', D') = 1$ determines $k \bmod D'$ uniquely. Hence $\mathrm{card}(I \cap B(a)) \le \mathrm{card}(B(a)) \le (a' - 1) g = a - g \le a - 1$. Summing over $j = 1, \dots, d$ gives
+
+\begin{equation}\label{eq:25}
+\begin{aligned}
+\mathrm{card}\Bigl(\bigcup_{j = 1}^d (I \cap B(a_j))\Bigr) &\le \sum_{j = 1}^d (a_j - 1) = \Bigl(\sum_{j = 1}^d a_j\Bigr) - d \\
+&\le D - 1 - d \le D - 3 < D - 2 = \mathrm{card}(I).
+\end{aligned}
+\end{equation}
+
+Choose $k \in I \setminus \bigcup_{j = 1}^d B(a_j)$; then $1 \le k \le D - 2$ and (1) holds by construction. Next, for any integer $t$ with $1 \le t \le D - 1$, one cannot have $D \mid t a_j$ for every $j$: otherwise $D \mid \gcd(t a_1, \dots, t a_d) = t \gcd(a_1, \dots, a_d)$, which with $\gcd(D, a_1, \dots, a_d) = 1$ implies $D \mid t$, impossible for $1 \le t < D$. Applying this to $t = k \in \{1, \dots, D - 2\}$ gives (2). Applying it to $t = k + 1 \in \{2, \dots, D - 1\}$ gives (3): if $(k a_j) \bmod D = D - a_j$ held for all $j$, then $(k + 1) a_j = D \lfloor k a_j / D \rfloor + (D - a_j) + a_j = D (\lfloor k a_j / D \rfloor + 1)$ would be divisible by $D$ for all $j$, a contradiction.
+
+\end{proof}
+
+\begin{proposition}[Ewald--Wessels threshold {\cite{EwaldWessels1991}}]\label{prop:5.3}
+
+Let $P$ be a lattice polytope in $\mathbb{Z}^d$ and let $m \in \mathbb{N}$ satisfy $m \ge \max(1, d - 1)$. Then $m P$ is very ample.
+
+\end{proposition}
+
+\begin{proof}
+
+By Lemma~\ref{lem:5.1} we may take $m = \max(1, d - 1) \ge 1$. Let $v$ be a vertex of $P$ and let $y \in \mathrm{cone}(P - v) \cap \mathbb{Z}^d$. By rational Caratheodory reduction on the finite set $\{u - v : u \in V_P\} \subset \mathbb{Q}^d$ (whenever the positive-weight support of a nonnegative representation is linearly dependent over $\mathbb{Q}$, subtracting the smallest ratio-achieving multiple of a nontrivial linear relation strictly reduces the support while preserving nonnegativity), there exist linearly independent lattice vectors $b_1, \dots, b_s \in \{u - v : u \in V_P\}$ ($0 \le s \le d$) and coefficients $\lambda_1, \dots, \lambda_s \in \mathbb{Q}_{\ge 0}$ with $y = \sum_{j = 1}^s \lambda_j b_j$. Since each $b_j \in \Lambda_1(P, v) \subseteq \Lambda_m(P, v)$, subtracting $\sum_{j = 1}^s \lfloor \lambda_j \rfloor b_j \in \langle \Lambda_m(P, v) \rangle$ leaves $z = \sum_{j = 1}^s \mu_j b_j \in \mathbb{Z}^d$ with $0 \le \mu_j < 1$. If $s < d$, then $\sum_{j = 1}^s \mu_j \le s \le d - 1 \le m$, so $z \in \Lambda_m(P, v)$ by \eqref{eq:24}. If $s = d \le 1$, then either $d = 0$ ($z = 0 \in \Lambda_1(P, v)$) or $d = 1$ ($\mu_1 < 1 = m$, so $z \in \Lambda_1(P, v)$).
+
+Assume now that $s = d \ge 2$, so $m = d - 1 \ge 1$ and $B = (b_1, \dots, b_d)$ is an integer $d \times d$ matrix with nonzero determinant $\det(B) \in \mathbb{Z} \setminus \{0\}$. Set $D_* = |\det(B)| \ge 1$. Multiplying $z = B \mu$ by the integer adjugate matrix $\mathrm{adj}(B)$ shows that $D_* \mu_j = c_j \in \{0, \dots, D_* - 1\}$ is a nonnegative integer for every $1 \le j \le d$. We prove $z \in \langle \Lambda_{d - 1}(P, v) \rangle$ by strong induction on $N(z) = \sum_{j = 1}^d c_j \in \mathbb{N}$ across all $z \in \mathbb{Z}^d$ of this form. If $\sum_{j = 1}^d \mu_j \le d - 1$, then $z \in \Lambda_{d - 1}(P, v)$ directly by \eqref{eq:24}. Suppose instead that $\sum_{j = 1}^d \mu_j > d - 1$. Since every $\mu_j < 1$, this forces $\mu_j > 0$ (so $1 \le c_j \le D_* - 1$ and $a_j^0 = D_* - c_j \in \{1, \dots, D_* - 1\}$) for every $j$. Put $g = \gcd(D_*, a_1^0, \dots, a_d^0) \ge 1$, $D = D_* / g$, and $a_j = a_j^0 / g \ge 1$. Then $\gcd(D, a_1, \dots, a_d) = 1$, $1 - \mu_j = a_j / D$ for every $j$, and
+
+\begin{equation}\label{eq:26}
+\frac{1}{D} \sum_{j = 1}^d a_j = \sum_{j = 1}^d (1 - \mu_j) = d - \sum_{j = 1}^d \mu_j < 1,
+\end{equation}
+
+so $\sum_{j = 1}^d a_j < D$. Let $k \in \{1, \dots, D - 2\}$ be given by Lemma~\ref{lem:5.2}, and put $r_j = ((k a_j) \bmod D) / D \in [0, 1)$ for $1 \le j \le d$. By clauses (1)--(3) of Lemma~\ref{lem:5.2}, one has $0 \le r_j \le 1 - a_j / D = \mu_j < 1$ for every $j$, $r_{j_1} > 0$ for some $j_1$, and $r_{j_2} < \mu_{j_2}$ for some $j_2$. Define the lattice vector
+
+\begin{equation}\label{eq:27}
+\begin{aligned}
+z_k &= k \Bigl(\sum_{j = 1}^d b_j - z\Bigr) - \sum_{j = 1}^d \Bigl\lfloor \frac{k a_j}{D} \Bigr\rfloor b_j = \sum_{j = 1}^d r_j b_j \in \mathbb{Z}^d, \\
+w_k &= z - z_k = \sum_{j = 1}^d (\mu_j - r_j) b_j \in \mathbb{Z}^d.
+\end{aligned}
+\end{equation}
+
+Both $z_k$ and $w_k$ lie in $\mathbb{Z}^d$ and have all coordinates in the basis $(b_1, \dots, b_d)$ inside $[0, 1)$, so $c'_j = D_* r_j = g ((k a_j) \bmod D)$ and $c''_j = D_* (\mu_j - r_j) = c_j - c'_j$ belong to $\{0, \dots, D_* - 1\}$ with $c'_j + c''_j = c_j$. Moreover $c'_{j_1} > 0$ implies $N(w_k) = N(z) - N(z_k) < N(z)$, and $c''_{j_2} > 0$ implies $N(z_k) = N(z) - N(w_k) < N(z)$. By the strong induction hypothesis, both $z_k$ and $w_k$ lie in $\langle \Lambda_{d - 1}(P, v) \rangle$, and hence so does $z = z_k + w_k$.
+
+\end{proof}
+
+\begin{corollary}[Ordinary threshold, low dimensions, and smooth Delzant polytopes]\label{cor:5.4}
+
+Let $P$ be a lattice polytope in $\mathbb{Z}^d$.
+
+\begin{enumerate}
+
+\item There exists $c \in \mathbb{N}$ with $1 \le c \le \max(1, d - 1)$ such that $S_{\mathrm{va}}(P) = \{0\} \cup \mathbb{Z}_{\ge c}$.
+
+\item If $d \le 2$, or if $P$ is smooth (at every vertex $v$ of $P$, there exist $b_1, \dots, b_d \in \Lambda_1(P, v)$ generating $\mathrm{cone}(P - v) \cap \mathbb{Z}^d$ over $\mathbb{N}$), then $S_{\mathrm{va}}(P) = \mathbb{N}$.
+
+\end{enumerate}
+
+\end{corollary}
+
+\begin{proof}
+
+For (1), let $c \ge 1$ be the least positive integer such that $c P$ is very ample, which exists and obeys $c \le \max(1, d - 1)$ by Proposition~\ref{prop:5.3}; Lemma~\ref{lem:5.1} then gives $S_{\mathrm{va}}(P) = \{0\} \cup \mathbb{Z}_{\ge c}$. For (2), if $d \le 2$ then $\max(1, d - 1) = 1$; if $P$ is smooth then $1 \cdot P$ is tautologically very ample, so Lemma~\ref{lem:5.1} gives $m P$ very ample for every $m \ge 1$.
+
+\end{proof}
+
+\subsection{Terminal lattice simplices and proof of Theorem~\ref{thm:1.4}}\label{subsec:5.2}
+
+For every $d \in \mathbb{N}$, the \emph{standard unimodular simplex} $\Delta_d$ with $V_{\Delta_d} = \{0, e_0, \dots, e_{d - 1}\} \subset \mathbb{Z}^d$ (where $e_j$ is the $j$-th standard basis vector; $V_{\Delta_0} = \{0\}$) is full-dimensional and smooth: at $v = 0$, the generators $e_0, \dots, e_{d - 1} \in \Lambda_1(\Delta_d, 0)$ form a $\mathbb{Z}_{\ge 0}$-basis of $\mathrm{cone}(\Delta_d) \cap \mathbb{Z}^d = \mathbb{Z}_{\ge 0}^d$, and at $v = e_k$, the generators $-e_k$ and $e_j - e_k$ ($j \ne k$) in $\Lambda_1(\Delta_d, e_k)$ decompose any $y \in \mathrm{cone}(\Delta_d - e_k) \cap \mathbb{Z}^d$ (characterized by $y_j \ge 0$ for $j \ne k$ and $\sum_{i = 0}^{d - 1} y_i \le 0$) as $y = \sum_{j \ne k} y_j (e_j - e_k) + (-\sum_{i = 0}^{d - 1} y_i) (-e_k)$ with nonnegative integer coefficients. Thus $S_{\mathrm{va}}(\Delta_d) = \mathbb{N} = \{0\} \cup \mathbb{Z}_{\ge 1}$.
+
+Now let $d \ge 3$ and $2 \le c \le d - 1$. Consider the Reeve-type terminal lattice simplex $P_{d, c}$ from \eqref{eq:13}, generated by the $d + 1$ lattice vectors
+
+\begin{equation}\label{eq:28}
+v_{\mathrm{orig}} = 0, \qquad e_j \ (0 \le j \le d - 2), \qquad a = \sum_{i = 0}^{c - 1} e_i + c e_{d - 1} \in \mathbb{Z}^d.
+\end{equation}
+
+Geometrically, for $d = c + 1$ this is the terminal simplex $P_{c + 1, c}$ in $\mathbb{Z}^{c + 1}$ of normalized volume $\det(e_0, \dots, e_{c - 1}, a) = c$, and for $d > c + 1$ it is the $(d - c - 1)$-fold lattice pyramid over $P_{c + 1, c}$.
+
+\begin{proposition}[Exact very ample semigroup of the terminal lattice simplex $P_{d, c}$]\label{prop:5.5}
+
+For every $d \ge 3$ and every integer $c$ with $2 \le c \le d - 1$, the lattice polytope $P_{d, c}$ is full-dimensional and satisfies
+
+\begin{equation}\label{eq:29}
+S_{\mathrm{va}}(P_{d, c}) = \{0\} \cup \mathbb{Z}_{\ge c}.
+\end{equation}
+
+\end{proposition}
+
+\begin{proof}
+
+Set $P = P_{d, c}$. Full-dimensionality is immediate because $e_0, \dots, e_{d - 2} \in V_P$ span the first $d - 1$ coordinates and $e_{d - 1} = c^{-1} (a - \sum_{i = 0}^{c - 1} e_i)$ lies in the $\mathbb{Q}$-span of $\{u - 0 : u \in V_P\}$. Furthermore, $0$ is a vertex of $P$, witnessed by the linear functional $\ell(x) = \sum_{i = 0}^{d - 1} x_i$ ($\ell(0) = 0$, $\ell(e_j) = 1 > 0$, and $\ell(a) = 2 c > 0$). Every vertex of $P$ belongs to $V_P = \{0, a\} \cup \{e_j : 0 \le j \le d - 2\}$. By Lemma~\ref{lem:5.1}, to establish \eqref{eq:29} it suffices to show that $m P$ is \emph{not} very ample for $1 \le m < c$, and that $c P$ \emph{is} very ample.
+
+\emph{Part 1: Non-very-ampleness for $1 \le m < c$.} Consider the lattice vector
+
+\begin{equation}\label{eq:30}
+y_* = \sum_{i = 0}^{c - 1} e_i + e_{d - 1} \in \mathbb{Z}^d.
+\end{equation}
+
+At the vertex $v = 0$, the edge vectors $e_0, \dots, e_{d - 2}, a$ form a $\mathbb{Q}$-basis of $\mathbb{Q}^d$, and any vector $z = \sum_{j = 0}^{d - 2} w_j e_j + w_a a$ has unique coordinates $w_a = z_{d - 1} / c$, $w_j = z_j - z_{d - 1} / c$ for $0 \le j < c$, and $w_j = z_j$ for $c \le j \le d - 2$. For $z = y_*$, this gives $w_a = 1 / c > 0$, $w_j = (c - 1) / c > 0$ for $0 \le j < c$, and $w_j = 0$ for $c \le j \le d - 2$, so $y_* \in \mathrm{cone}(P) \cap \mathbb{Z}^d$, with total weight
+
+\begin{equation}\label{eq:31}
+\sum_{j = 0}^{d - 2} w_j + w_a = c \cdot \frac{c - 1}{c} + \frac{1}{c} = \frac{c^2 - c + 1}{c} = c - 1 + \frac{1}{c}.
+\end{equation}
+
+Because $c - 1 + 1 / c > c - 1 \ge m$, one has $y_* \notin \Lambda_m(P, 0)$. On the other hand, $y_*$ is irreducible in $\mathrm{cone}(P) \cap \mathbb{Z}^d$: every $z \in \mathrm{cone}(P) \cap \mathbb{Z}^d$ satisfies $z_{d - 1} \ge 0$, $z_j \ge 0$ for all $j$, and $c z_j \ge z_{d - 1}$ for $0 \le j < c$. In particular, if $z_{d - 1} \ge 1$ then $z_j \ge 1$ for every $0 \le j < c$. If $y_* = z^{(1)} + \dots + z^{(r)}$ with $z^{(\nu)} \in \Lambda_m(P, 0) \subseteq \mathrm{cone}(P) \cap \mathbb{Z}^d$, then $\sum_\nu z^{(\nu)}_{d - 1} = 1$ forces a unique index $\nu_0$ with $z^{(\nu_0)}_{d - 1} = 1$ and $z^{(\nu)}_{d - 1} = 0$ for $\nu \ne \nu_0$. Then $z^{(\nu_0)}_i \ge 1 = (y_*)_i$ for $0 \le i < c$ and $z^{(\nu_0)}_j \ge 0 = (y_*)_j$ for $c \le j \le d - 2$, while all $z^{(\nu)} \in \mathbb{Z}_{\ge 0}^d$, forcing $z^{(\nu_0)} = y_* \in \Lambda_m(P, 0)$, a contradiction. Hence $m P$ is not very ample for $1 \le m < c$.
+
+\emph{Part 2: Very ampleness of $c P$.} We verify $\mathrm{cone}(P - v) \cap \mathbb{Z}^d = \langle \Lambda_c(P, v) \rangle$ at every $v \in V_P$. In each case, subtracting nonnegative integer multiples of the $d$ edge vectors $u - v \in \Lambda_1(P, v) \subseteq \Lambda_c(P, v)$ ($u \in V_P \setminus \{v\}$) reduces any $y \in \mathrm{cone}(P - v) \cap \mathbb{Z}^d$ to its fractional part $z = \sum_{u \in V_P \setminus \{v\}} q_u (u - v) \in \mathbb{Z}^d$ with $0 \le q_u < 1$, and we check $\sum_{u \in V_P \setminus \{v\}} q_u \le c$ (which gives $z \in \Lambda_c(P, v)$ by \eqref{eq:24}):
+
+\begin{itemize}
+
+\item \emph{Case A: $v = 0$.} Here $z = \sum_{j = 0}^{d - 2} q_j e_j + q_a a \in \mathbb{Z}^d$ with $0 \le q_j, q_a < 1$. From $z_{d - 1} = c q_a \in \mathbb{Z}$ we get $q_a = t / c$ for some $t \in \{0, \dots, c - 1\}$. For $c \le j \le d - 2$, $z_j = q_j \in \mathbb{Z}$ forces $q_j = 0$. For $0 \le j < c$, $z_j = q_j + t / c \in \mathbb{Z}$ forces $q_j = 0$ if $t = 0$ and $q_j = (c - t) / c$ if $1 \le t \le c - 1$. When $t = 0$ the weight sum is $0 \le c$; when $1 \le t \le c - 1$ the weight sum is $c (c - t) / c + t / c = c - t + t / c \le c - 1 + 1 / c < c$ (maximized at $t = 1$, where $z = y_*$).
+
+\item \emph{Case B: $v = a$.} Here $z = q_* (-a) + \sum_{j = 0}^{d - 2} q_j (e_j - a) \in \mathbb{Z}^d$ with $0 \le q_*, q_j < 1$. Put $W = q_* + \sum_{j = 0}^{d - 2} q_j$. Then $z_j = q_j$ for $c \le j \le d - 2$ (forcing $q_j = 0$), $z_j = q_j - W$ for $0 \le j < c$, and $z_{d - 1} = -c W$. Writing $\rho = W - \lfloor W \rfloor \in [0, 1)$, integrality of $z_j = q_j - W$ with $q_j \in [0, 1)$ gives $q_j = \rho$ for every $0 \le j < c$, and integrality of $z_{d - 1} = -c \lfloor W \rfloor - c \rho$ yields $c \rho \in \mathbb{Z}$, say $\rho = t / c$ with $t \in \{0, \dots, c - 1\}$. Then $q_* + t = q_* + c \rho = W = \lfloor W \rfloor + t / c$, so $q_* - t / c \in \mathbb{Z}$; since $q_*, t / c \in [0, 1)$, this forces $q_* = t / c$. Therefore the weight sum satisfies $W = t / c + t = t (c + 1) / c \le (c - 1)(c + 1) / c = c - 1 / c < c$.
+
+\item \emph{Case C: $v = e_k$ with $c \le k \le d - 2$.} Here $z = q_* (-e_k) + q_a (a - e_k) + \sum_{j \ne k} q_j (e_j - e_k) \in \mathbb{Z}^d$ with all weights in $[0, 1)$. From $z_{d - 1} = c q_a \in \mathbb{Z}$ we get $q_a = t / c$ with $t \in \{0, \dots, c - 1\}$; for $c \le j \le d - 2$ with $j \ne k$, $z_j = q_j \in \mathbb{Z}$ forces $q_j = 0$; for $0 \le j < c$, $z_j = q_j + t / c \in \mathbb{Z}$ gives $q_j = 0$ (if $t = 0$) or $q_j = (c - t) / c$ (if $t \ge 1$). Finally, $z_k = -(q_* + q_a + \sum_{j \ne k} q_j) \in \mathbb{Z}$: if $t = 0$ then $-q_* \in \mathbb{Z}$ gives $q_* = 0$ and weight sum $0 \le c$; if $1 \le t \le c - 1$ then $-(q_* + c - t + t / c) \in \mathbb{Z}$ forces $q_* + t / c = 1$, i.e., $q_* = (c - t) / c$, so the total weight sum is $(c - t) / c + (c - t) + t / c = c - t + 1 \le c$ (attaining exact equality $c$ at $t = 1$).
+
+\item \emph{Case D: $v = e_k$ with $0 \le k < c$.} Here $z = q_* (-e_k) + q_a (a - e_k) + \sum_{j \ne k} q_j (e_j - e_k) \in \mathbb{Z}^d$ with all weights in $[0, 1)$. Notice $(a - e_k)_k = 1 - 1 = 0$. Again $z_{d - 1} = c q_a \in \mathbb{Z}$ yields $q_a = t / c$ with $t \in \{0, \dots, c - 1\}$; $z_j = q_j \in \mathbb{Z}$ forces $q_j = 0$ for all $c \le j \le d - 2$; and for the $c - 1$ indices $0 \le j < c$ with $j \ne k$, $z_j = q_j + t / c \in \mathbb{Z}$ forces $q_j = 0$ (if $t = 0$) or $q_j = (c - t) / c$ (if $t \ge 1$). Lastly, $z_k = -(q_* + \sum_{j \ne k} q_j) \in \mathbb{Z}$: if $t = 0$ then $q_* = 0$ and the weight sum is $0 \le c$; if $1 \le t \le c - 1$ then $(c - 1)(c - t) = (c - t - 1) c + t$, so $\sum_{j \ne k} q_j = (c - t - 1) + t / c$ has fractional part $t / c \in (0, 1)$, forcing $q_* = (c - t) / c$. The total weight sum is therefore $q_* + \sum_{j \ne k} q_j + q_a = c (c - t) / c + t / c = c - t + t / c \le c - 1 + 1 / c < c$.
+
+\end{itemize}
+
+In all four cases $z \in \Lambda_c(P, v)$, so $c P$ is very ample and $S_{\mathrm{va}}(P_{d, c}) = \{0\} \cup \mathbb{Z}_{\ge c}$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1.4}]
+
+Part (1) is Lemma~\ref{lem:5.1}, Proposition~\ref{prop:5.3}, and Corollary~\ref{cor:5.4}(2). In part (2), necessity is Corollary~\ref{cor:5.4}(1); for sufficiency, $c = 1$ is realized by $\Delta_d$ (for every $d \in \mathbb{N}$), and every $2 \le c \le \max(1, d - 1)$ forces $d \ge 3$ and $c + 1 \le d$, so it is realized by $P_{d, c}$ via Proposition~\ref{prop:5.5}. In part (3), every realizable $S_{\mathrm{va}}(P)$ is ordinary by (2), and conversely every ordinary semigroup $\{0\} \cup \mathbb{Z}_{\ge c}$ ($c \ge 1$) is realized in dimension $d = c + 1 \ge 2$ since $c = \max(1, (c + 1) - 1)$. Finally, $\langle 2, 5 \rangle = \{0, 2\} \cup \mathbb{Z}_{\ge 4}$ is a numerical semigroup (realizable over every field $k$ by Theorem~\ref{thm:1.1} and explicitly in degree $2$ on $X_k(\mathbb{N}, \langle 3, 4 \rangle)$ by Theorem~\ref{thm:1.3}(3)) that is not ordinary (since $2 \in \langle 2, 5 \rangle$ and $3 \notin \langle 2, 5 \rangle$).
+
+\end{proof}
+
+Table~\ref{tab:3} lists the dimension-minimal lattice simplices realizing each ordinary numerical semigroup $\{0\} \cup \mathbb{Z}_{\ge c}$ for $1 \le c \le 6$ in dimension $d = c + 1$ ($\Delta_2$ for $c = 1$, and $P_{c + 1, c}$ for $c \ge 2$), recording the vertex count $\mathrm{card}(V_P) = d + 1$, normalized simplex volume $|\det| = c$, critical cone weight $(c^2 - c + 1) / c$ of $y_*$ from \eqref{eq:31}, minimal very ample multiple $c = d - 1$, Frobenius number, genus, and exact semigroup $S_{\mathrm{va}}(P)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimension-minimal terminal lattice simplices in $\mathbb{Z}^{c + 1}$ attaining the Ewald--Wessels threshold $c = d - 1$ for $1 \le c \le 6$ (Proposition~\ref{prop:5.5}), with vertex count $|V_P| = c + 2$, normalized volume $c$, critical weight $w_* = (c^2 - c + 1)/c$, and minimal very ample dilate $c_{\mathrm{va}} = c$.}\label{tab:3}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{cccccccccl}
+\toprule
+$c$ & $d$ & $P$ & $|V_P|$ & Vol. & $w_*$ & $c_{\mathrm{va}}$ & $F(S_{\mathrm{va}})$ & $g(S_{\mathrm{va}})$ & $S_{\mathrm{va}}(P)$ \\
+\midrule
+$1$ & $2$ & $\Delta_2$ & $3$ & $1$ & $1$ & $1$ & $-1$ & $0$ & $\mathbb{N}$ \\
+$2$ & $3$ & $P_{3, 2}$ & $4$ & $2$ & $3 / 2$ & $2$ & $1$ & $1$ & $\{0\} \cup \mathbb{Z}_{\ge 2}$ \\
+$3$ & $4$ & $P_{4, 3}$ & $5$ & $3$ & $7 / 3$ & $3$ & $2$ & $2$ & $\{0\} \cup \mathbb{Z}_{\ge 3}$ \\
+$4$ & $5$ & $P_{5, 4}$ & $6$ & $4$ & $13 / 4$ & $4$ & $3$ & $3$ & $\{0\} \cup \mathbb{Z}_{\ge 4}$ \\
+$5$ & $6$ & $P_{6, 5}$ & $7$ & $5$ & $21 / 5$ & $5$ & $4$ & $4$ & $\{0\} \cup \mathbb{Z}_{\ge 5}$ \\
+$6$ & $7$ & $P_{7, 6}$ & $8$ & $6$ & $31 / 6$ & $6$ & $5$ & $5$ & $\{0\} \cup \mathbb{Z}_{\ge 6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formalization Summary}\label{sec:6}
+
+All definitions, scheme-theoretic and combinatorial lemmas, and main theorems of Sections~\ref{sec:1}--\ref{sec:5} are formalized and mechanically verified without any unproved assumptions in Lean with Mathlib in the single module \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean}{\leandecl{Mathoverflow512531.\allowbreak lean}} ($7408$ lines), depending solely on the three standard axioms \leandecl{propext}, \leandecl{Classical.\allowbreak choice}, and \leandecl{Quot.\allowbreak sound}. The module imports only four Mathlib libraries (monoidal presheaves of modules, sheaves of modules on schemes, properness of projective spectra, and homogeneous multivariate polynomials) and exports sixty-seven declarations in namespace \leandecl{Mathoverflow512531} (thirty-four definitions, abbreviations, and structures, plus thirty-three theorems), listed below in exact ascending source order:
+
+\begin{flushleft}
+\begin{itemize}
+
+\item \emph{Section~\ref{sec:1} (projective space, Serre twist, and positivity semigroups).} The semigroup predicates \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L71}{\leandecl{IsNumericalSemigroup}} and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L76}{\leandecl{IsOrdinaryNumericalSemigroup}}; the grading and universe-polymorphic projective space $\mathbb{P}^n_k = \mathrm{Proj}\, k[X_0, \dots, X_n]$ in \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L80}{\leandecl{polyGrading}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L86}{\leandecl{projectiveSpace}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L91}{\leandecl{projectiveSpaceToSpec}}; Serre's twisting sheaf $\mathcal{O}_{\mathbb{P}^n_k}(1)$ built via \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L102}{\leandecl{serreSubmonoid}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L109}{\leandecl{IsSerreTwistOneSection}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L117}{\leandecl{serreTwistOneAddSubgroup}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L143}{\leandecl{serreTwistOneAbPresheaf}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L160}{\leandecl{serreTwistOnePresheaf}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L202}{\leandecl{serreTwistOne}}; invertible modules, tensor powers, and positivity predicates in \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L210}{\leandecl{IsInvertibleSheaf}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L217}{\leandecl{tensorSheaf}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L223}{\leandecl{tensorPower}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L232}{\leandecl{IsFinitelyGloballyGenerated}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L241}{\leandecl{IsVeryAmpleOver}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L249}{\leandecl{IsAmpleOver}}; the three semigroups \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L256}{\leandecl{veryAmpleSemigroup}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L263}{\leandecl{globallyGeneratedSemigroup}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L269}{\leandecl{effectiveSemigroup}}; and, after the \v{C}ech cocycle infrastructure (Lemma~\ref{lem:2.1}), the basic positivity theorems \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L1973}{\leandecl{isInvertibleSheaf\_\allowbreak serreTwistOne}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L1979}{\leandecl{isInvertibleSheaf\_\allowbreak of\_\allowbreak isVeryAmpleOver}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L1994}{\leandecl{isVeryAmpleOver\_\allowbreak serreTwistOne}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L2000}{\leandecl{isAmpleOver\_\allowbreak serreTwistOne}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L2009}{\leandecl{isFinitelyGloballyGenerated\_\allowbreak of\_\allowbreak isVeryAmpleOver}}.
+
+\item \emph{Section~\ref{sec:2} (Theorem~\ref{thm:1.2}: structural semigroup laws and products).} Following the Segre closed immersion (Lemma~\ref{lem:2.2}) and asymptotic global generation (Lemma~\ref{lem:2.3}), the module proves the numerical semigroup property \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3345}{\leandecl{isNumericalSemigroup\_\allowbreak veryAmpleSemigroup}}, the inclusion \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3362}{\leandecl{veryAmpleSemigroup\_\allowbreak subset\_\allowbreak globallyGeneratedSemigroup}}, the companion law \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3370}{\leandecl{isNumericalSemigroup\_\allowbreak globallyGeneratedSemigroup}}, and the inclusion \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3387}{\leandecl{globallyGeneratedSemigroup\_\allowbreak subset\_\allowbreak effectiveSemigroup}}; properness from ampleness in \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3415}{\leandecl{isProper\_\allowbreak of\_\allowbreak isAmpleOver}}; the projective-space evaluation \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3422}{\leandecl{veryAmpleSemigroup\_\allowbreak projectiveSpace}}; the K\"unneth intersection law \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3506}{\leandecl{veryAmpleSemigroup\_\allowbreak fiberProduct\_\allowbreak eq\_\allowbreak inter}} and its projective-factor corollary \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3618}{\leandecl{veryAmpleSemigroup\_\allowbreak product\_\allowbreak projectiveSpace}}; and the finite-scheme evaluation \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L3721}{\leandecl{veryAmpleSemigroup\_\allowbreak spec\_\allowbreak finite\_\allowbreak eq\_\allowbreak univ}}.
+
+\item \emph{Sections~\ref{sec:3} and~\ref{sec:4} (Theorems~\ref{thm:1.1} and~\ref{thm:1.3}: Ap\'ery-pinch encoding and pinched monomial curves).} The mixed-radix Ap\'ery-pinch lemmas (Lemmas~\ref{lem:3.1}--\ref{lem:3.2}) and combinatorial slice definitions \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L4095}{\leandecl{pinchSlice}} and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L4101}{\leandecl{IsPinchVeryAmple}}; the monomial cusp subalgebra \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L4276}{\leandecl{semigroupSubalg}} and its non-normality proof \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L4350}{\leandecl{not\_\allowbreak isIntegrallyClosed\_\allowbreak semigroupSubalg}}; two-chart gluing and characteristic-free minimal-generator derivations (Lemma~\ref{lem:4.3} and Propositions~\ref{prop:4.1}--\ref{prop:4.4}), establishing the general curve family \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L5697}{\leandecl{exists\_\allowbreak pinchedCurve\_\allowbreak family}} and the simultaneous curve theorem \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6190}{\leandecl{exists\_\allowbreak pinchedCurve\_\allowbreak simultaneous\_\allowbreak realization}}; the four classification theorems \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6275}{\leandecl{realizable\_\allowbreak veryAmpleSemigroup\_\allowbreak iff}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6292}{\leandecl{realizable\_\allowbreak simultaneous\_\allowbreak semigroup\_\allowbreak iff}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6310}{\leandecl{realizable\_\allowbreak base\_\allowbreak field\_\allowbreak independent}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6324}{\leandecl{exists\_\allowbreak realization\_\allowbreak product\_\allowbreak projectiveSpace}}; and the three sharp separation and degree-minimality evaluations \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6347}{\leandecl{cuspidalQuartic\_\allowbreak degree\_\allowbreak one\_\allowbreak semigroups}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6385}{\leandecl{cuspidalQuartic\_\allowbreak positivity\_\allowbreak separation}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6415}{\leandecl{minimal\_\allowbreak simultaneous\_\allowbreak two\_\allowbreak five}}.
+
+\item \emph{Section~\ref{sec:5} (Theorem~\ref{thm:1.4}: normal projective toric dichotomy).} Lattice polytopes and dilate predicates via \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6440}{\leandecl{LatticePolytope}}, its membership definitions \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6447}{\leandecl{LatticePolytope.\allowbreak memQ}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6452}{\leandecl{LatticePolytope.\allowbreak memDilate}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6457}{\leandecl{LatticePolytope.\allowbreak memCone}}, its geometric predicates \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6463}{\leandecl{LatticePolytope.\allowbreak IsVertex}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6469}{\leandecl{LatticePolytope.\allowbreak IsFullDim}}, \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6476}{\leandecl{LatticePolytope.\allowbreak IsVeryAmpleDilate}}, and \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6482}{\leandecl{LatticePolytope.\allowbreak IsSmooth}}, and the semigroup \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6489}{\leandecl{polytopeVeryAmpleSemigroup}}; monotonicity in \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6515}{\leandecl{isVeryAmpleDilate\_\allowbreak mono}} and the Ewald--Wessels bound (Lemma~\ref{lem:5.1}, Proposition~\ref{prop:5.3}, and Corollary~\ref{cor:5.4}) in \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6671}{\leandecl{isVeryAmpleDilate\_\allowbreak of\_\allowbreak ge}}, with low-dimensional corollary \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6884}{\leandecl{polytopeVeryAmpleSemigroup\_\allowbreak eq\_\allowbreak univ\_\allowbreak of\_\allowbreak le\_\allowbreak two}}, smooth evaluation \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6894}{\leandecl{polytopeVeryAmpleSemigroup\_\allowbreak eq\_\allowbreak univ\_\allowbreak of\_\allowbreak isSmooth}}, and threshold law \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6906}{\leandecl{exists\_\allowbreak ordinary\_\allowbreak threshold\_\allowbreak polytope}}; the simplex \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L6927}{\leandecl{unitLatticeSimplex}} and terminal simplex \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L7010}{\leandecl{terminalLatticeSimplex}} together with its semigroup formula \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L7047}{\leandecl{polytopeVeryAmpleSemigroup\_\allowbreak terminalLatticeSimplex}} (Proposition~\ref{prop:5.5}); and the dimension-$d$ classification \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L7344}{\leandecl{realizable\_\allowbreak normalToricSemigroup\_\allowbreak dim\_\allowbreak iff}}, the all-dimension characterization \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L7359}{\leandecl{realizable\_\allowbreak normalToricSemigroup\_\allowbreak iff}}, and the combined dichotomy \href{https://github.com/shubhamphal/mathoverflow-512531/blob/main/Mathoverflow512531.lean#L7380}{\leandecl{normal\_\allowbreak vs\_\allowbreak nonnormal\_\allowbreak toric\_\allowbreak dichotomy}}.
+
+\end{itemize}
+\end{flushleft}
+
+\FloatBarrier
+
+\begin{thebibliography}{99}
+
+\bibitem{BirkenhakeLange2004}
+C.~Birkenhake and H.~Lange, \emph{Complex Abelian Varieties}, 2nd ed., Grundlehren der mathematischen Wissenschaften, vol.~302, Springer, Berlin, 2004. \url{https://doi.org/10.1007/978-3-662-06307-1}
+
+\bibitem{BrunsGubeladze2009}
+W.~Bruns and J.~Gubeladze, \emph{Polytopes, Rings, and K-Theory}, Springer Monographs in Mathematics, Springer, Dordrecht, 2009. \url{https://doi.org/10.1007/b105283}
+
+\bibitem{CoxHaaseHibiHigashitani2014}
+D.~A. Cox, C.~Haase, T.~Hibi, and A.~Higashitani, \emph{Integer decomposition property of dilated polytopes}, Electron. J. Combin. \textbf{21} (2014), no.~4, Paper P4.28, 1--17. \url{https://doi.org/10.37236/4204}
+
+\bibitem{Delorme1975}
+C.~Delorme, \emph{Espaces projectifs anisotropes}, Bull. Soc. Math. France \textbf{103} (1975), 203--223. \url{https://doi.org/10.24033/bsmf.1802}
+
+\bibitem{Ewald1996}
+G.~Ewald, \emph{Combinatorial Convexity and Algebraic Geometry}, Grad. Texts in Math., vol.~168, Springer, New York, 1996. \url{https://doi.org/10.1007/978-1-4612-4044-0}
+
+\bibitem{EwaldWessels1991}
+G.~Ewald and U.~Wessels, \emph{On the ampleness of invertible sheaves in complete projective toric varieties}, Results Math. \textbf{19} (1991), no.~3--4, 275--278. \url{https://doi.org/10.1007/BF03323286}
+
+\bibitem{Grothendieck1961}
+A.~Grothendieck, \emph{\'El\'ements de g\'eom\'etrie alg\'ebrique: II. \'Etude globale \'el\'ementaire de quelques classes de morphismes}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{8} (1961), 5--222. \url{https://doi.org/10.1007/BF02699291}
+
+\bibitem{Hartshorne1977}
+R.~Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics, vol.~52, Springer, New York, 1977. \url{https://doi.org/10.1007/978-1-4757-3849-0}
+
+\bibitem{Higashitani2014}
+A.~Higashitani, \emph{Non-normal very ample polytopes and their holes}, Electron. J. Combin. \textbf{21} (2014), no.~1, Paper P1.53, 1--11. \url{https://doi.org/10.37236/3656}
+
+\bibitem{Lazarsfeld2004}
+R.~Lazarsfeld, \emph{Positivity in Algebraic Geometry I}, Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~48, Springer, Berlin, 2004. \url{https://doi.org/10.1007/978-3-642-18808-4}
+
+\bibitem{Le2026}
+T.~Le, \emph{Properties of the numerical semigroup of very ample multiples of an ample divisor}, MathOverflow question 512531, asked June 22, 2026. \url{https://mathoverflow.net/questions/512531}
+
+\bibitem{Mori1975}
+S.~Mori, \emph{On a generalization of complete intersections}, J. Math. Kyoto Univ. \textbf{15} (1975), no.~3, 619--646. \url{https://doi.org/10.1215/kjm/1250523007}
+
+\bibitem{Perkinson2000}
+D.~Perkinson, \emph{Inflections of toric varieties}, Michigan Math. J. \textbf{48} (2000), no.~1, 483--515. \url{https://doi.org/10.1307/mmj/1030132730}
+
+\bibitem{RosalesGarciaSanchez2009}
+J.~C. Rosales and P.~A. Garc\'ia-S\'anchez, \emph{Numerical Semigroups}, Dev. Math., vol.~20, Springer, New York, 2009. \url{https://doi.org/10.1007/978-1-4419-0160-6}
+
+\bibitem{Stacks2026}
+The Stacks Project Authors, \emph{The Stacks Project}, Tag 01VR, 2026. \url{https://stacks.math.columbia.edu/tag/01VR}
+
+\end{thebibliography}
+
+\end{document}

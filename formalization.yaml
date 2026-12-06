@@ -1,0 +1,340 @@
+version: "v0.4"
+
+project:
+  name: mathoverflow-512531
+  description: >-
+    Lean 4 formalization resolving MathOverflow question 512531 (Tuong Le,
+    2026) on the numerical semigroup S_va(X, L) = {0} union {m >= 1 : L^m is
+    very ample over k} of an ample invertible sheaf L on a projective variety X
+    over a field k: proves scheme-theoretically over every field k (arbitrary
+    characteristic, finite or infinite) that a subset S of N arises as
+    S_va(X, L) for an ample invertible sheaf L on an integral proper k-scheme X
+    if and only if S is a numerical semigroup (realized simultaneously as the
+    globally generated semigroup on a one-dimensional pinched rational monomial
+    curve via an explicit Apery-pinch mixed-radix encoding), establishes the
+    Segre fiber-product intersection law and exact two-chart monomial curve
+    semigroup formulas with sharp low-degree witnesses separating global
+    generation from very ampleness (including the plane quartic cusp realizing
+    <2, 5>), and proves the sharp normal projective toric dichotomy that
+    rational lattice polytopes in dimension d realize solely ordinary numerical
+    semigroups {0} union Z_{>= c} with 1 <= c <= max(1, d - 1), every such
+    threshold attained by terminal lattice simplices.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.AG
+    - math.CO
+  msc2020:
+    - "14C20"
+    - "14H20"
+    - "14M25"
+    - "20M14"
+    - "52B20"
+
+sources:
+  - type: forum
+    title: "Properties of the numerical semigroup of very ample multiples of an ample divisor"
+    authors:
+      - Tuong Le
+    id: "https://mathoverflow.net/questions/512531"
+    location: "https://mathoverflow.net/questions/512531"
+    relationship: background
+    note: >-
+      MathOverflow question 512531 (asked June 22, 2026), asking which
+      numerical semigroups arise as {0} union {m >= 1 : m D is very ample} for
+      an ample divisor D on a projective variety X over a field k, whether
+      additional structural constraints hold, and whether the realizable class
+      depends on the base field k.
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "Realization of every numerical semigroup by very ample multiples of an ample divisor"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/mathoverflow_512531.pdf"
+    relationship: other
+    note: >-
+      Companion exposition bundled at paper/mathoverflow_512531.tex and
+      paper/mathoverflow_512531.pdf with line-anchored correspondence to
+      Mathoverflow512531.lean.
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 33 exported
+    theorems against Challenge.lean.
+
+alignment:
+  namespace: Mathoverflow512531
+  entrypoints:
+    - Mathoverflow512531.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: Mathoverflow512531.IsNumericalSemigroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L71. A subset S of N is a numerical semigroup if it contains 0, is closed under addition, and has finite complement in N."
+    - lean: Mathoverflow512531.IsOrdinaryNumericalSemigroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L76. A subset S of N is an ordinary (half-line) numerical semigroup if S = {0} U {m : N | c <= m} for some positive integer c."
+    - lean: Mathoverflow512531.polyGrading
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L80. Standard total-degree grading on the polynomial ring k[X_0, ..., X_n]."
+    - lean: Mathoverflow512531.projectiveSpace
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L86. Projective n-space P^n_k = Proj k[X_0, ..., X_n] over a commutative ring k."
+    - lean: Mathoverflow512531.projectiveSpaceToSpec
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L91. Canonical structure morphism P^n_k -> Spec k."
+    - lean: Mathoverflow512531.serreSubmonoid
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L102. Prime-complement submonoid in k[X_0, ..., X_n] at a point x in P^n_k."
+    - lean: Mathoverflow512531.IsSerreTwistOneSection
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L109. Stalk-wise homogeneous degree-1 fraction predicate defining O(1) on an open subset U of P^n_k."
+    - lean: Mathoverflow512531.serreTwistOneAddSubgroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L117. Additive subgroup of homogeneous degree-1 fractions over an open subset U of P^n_k."
+    - lean: Mathoverflow512531.serreTwistOneAbPresheaf
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L143. Presheaf of abelian groups of homogeneous degree-1 fractions on P^n_k."
+    - lean: Mathoverflow512531.serreTwistOnePresheaf
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L160. Presheaf of O_{P^n_k}-modules of homogeneous degree-1 fractions on P^n_k."
+    - lean: Mathoverflow512531.serreTwistOne
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L202. The Serre twisting sheaf O(1) on P^n_k = Proj k[X_0, ..., X_n]."
+    - lean: Mathoverflow512531.IsInvertibleSheaf
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L210. An O_X-module L on a scheme X is invertible if every point of X has an open neighborhood U over which L|_U is isomorphic to O_U."
+    - lean: Mathoverflow512531.tensorSheaf
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L217. Tensor product of two O_X-modules L and M on a scheme X."
+    - lean: Mathoverflow512531.tensorPower
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L223. The m-th tensor power L^{\\otimes m} of an O_X-module L (L^{\\otimes 0} = O_X)."
+    - lean: Mathoverflow512531.IsFinitelyGloballyGenerated
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L232. An O_X-module L is finitely globally generated (base-point-free via a finite system of global sections) if there is a finite family of morphisms s_i : O_X -> L such that every point x in X admits an open neighborhood U and an index i over which s_i|_U : O_U -> L|_U is an isomorphism."
+    - lean: Mathoverflow512531.IsVeryAmpleOver
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L241. An O_X-module L on a k-scheme p : X -> Spec k is very ample over k if there exists a closed immersion j : X -> P^n_k over Spec k for some n : N with pullback of O(1) isomorphic to L."
+    - lean: Mathoverflow512531.IsAmpleOver
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L249. An O_X-module L on a proper k-scheme p : X -> Spec k is ample over k if it is invertible and some positive tensor power L^{\\otimes m} is very ample over k."
+    - lean: Mathoverflow512531.veryAmpleSemigroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L256. The set {0} U {m >= 1 | L^{\\otimes m} is very ample over k} of very ample multiples of L together with 0."
+    - lean: Mathoverflow512531.globallyGeneratedSemigroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L263. The set {0} U {m >= 1 | L^{\\otimes m} is finitely globally generated} of base-point-free multiples of L together with 0."
+    - lean: Mathoverflow512531.effectiveSemigroup
+      source: "paper/mathoverflow_512531.pdf (Sections 1-2)"
+      note: "Mathoverflow512531.lean:L269. The set {0} U {m >= 1 | H^0(X, L^{\\otimes m}) is nonzero} of effective multiples of L together with 0."
+    - lean: Mathoverflow512531.pinchSlice
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      note: "Mathoverflow512531.lean:L4095. The degree-a * m global-section exponent slice {j <= a * m | j in S_1, a * m - j in S_2} associated to a two-chart pinched rational monomial curve with cusp semigroups S_1, S_2."
+    - lean: Mathoverflow512531.IsPinchVeryAmple
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      note: "Mathoverflow512531.lean:L4101. Combinatorial very-ampleness criterion for L_a^{\\otimes m} on the two-chart pinched rational monomial curve with cusp semigroups S_1, S_2: both endpoints 0 and a * m belong to pinchSlice S_1 S_2 a m, the slice generates S_1, and the reflected slice a * m - j generates S_2."
+    - lean: Mathoverflow512531.semigroupSubalg
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      note: "Mathoverflow512531.lean:L4276. The affine monomial-curve subalgebra k[S] = oplus_{s in S} k * T^s subseteq k[T] associated to a numerical semigroup S over a commutative ring k."
+    - lean: Mathoverflow512531.LatticePolytope
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6440. A nonempty lattice polytope in Z^d, represented by a finite nonempty set of integer points whose rational convex hull is P."
+    - lean: Mathoverflow512531.LatticePolytope.memQ
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6447. Membership of a rational vector x in Q^d in the rational convex hull of P."
+    - lean: Mathoverflow512531.LatticePolytope.memDilate
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6452. Membership of a lattice vector y in Z^d in the rational dilation m * P (m : N)."
+    - lean: Mathoverflow512531.LatticePolytope.memCone
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6457. Membership of a lattice vector y in the tangent cone cone(P - v) intersected with Z^d."
+    - lean: Mathoverflow512531.LatticePolytope.IsVertex
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6463. A lattice point v in P.pts is a vertex of P if some rational linear functional attains its strict unique minimum on P.pts at v."
+    - lean: Mathoverflow512531.LatticePolytope.IsFullDim
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6469. A lattice polytope P in Z^d is full-dimensional if the differences u - v (u, v in P.pts) span Q^d."
+    - lean: Mathoverflow512531.LatticePolytope.IsVeryAmpleDilate
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6476. The m-th positive dilate m * P satisfies the toric very-ampleness criterion if at every vertex v of P, the shifted lattice points in m * P - m * v generate the saturated tangent-cone monoid cone(P - v) intersected with Z^d."
+    - lean: Mathoverflow512531.LatticePolytope.IsSmooth
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6482. A lattice polytope P in Z^d is smooth (Delzant) if at every vertex v, the saturated tangent-cone monoid cone(P - v) intersected with Z^d admits a basis in P - v."
+    - lean: Mathoverflow512531.polytopeVeryAmpleSemigroup
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6489. The numerical semigroup {0} union {m >= 1 | m * P is very ample} of very ample multiples of the ample toric line bundle associated to a lattice polytope P."
+    - lean: Mathoverflow512531.unitLatticeSimplex
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L6927. Standard unimodular lattice d-simplex in Z^d with vertices 0, e_0, ..., e_{d-1}."
+    - lean: Mathoverflow512531.terminalLatticeSimplex
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      note: "Mathoverflow512531.lean:L7010. Empty Reeve-type terminal lattice simplex in Z^d (2 <= c <= d - 1) with vertices 0, e_0, ..., e_{d-2}, and e_0 + ... + e_{c-1} + c * e_{d-1}, achieving exact very-ampleness threshold c."
+  statements:
+    - lean: Mathoverflow512531.isInvertibleSheaf_serreTwistOne
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.2; Section 2)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L1973. The Serre twisting sheaf O(1) on P^n_k is invertible over every commutative ring k."
+    - lean: Mathoverflow512531.isInvertibleSheaf_of_isVeryAmpleOver
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.2; Section 2)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L1979. Every very ample O_X-module is invertible."
+    - lean: Mathoverflow512531.isVeryAmpleOver_serreTwistOne
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.2; Section 2)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L1994. The Serre twisting sheaf O(1) is very ample over k (via the identity closed immersion on P^n_k)."
+    - lean: Mathoverflow512531.isAmpleOver_serreTwistOne
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.2; Section 2)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L2000. The Serre twisting sheaf O(1) is ample over k."
+    - lean: Mathoverflow512531.isFinitelyGloballyGenerated_of_isVeryAmpleOver
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.2; Section 2)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L2009. Every very ample O_X-module is finitely globally generated (pulled back from the standard coordinate sections X_0, ..., X_n of O(1) on P^n_k)."
+    - lean: Mathoverflow512531.isNumericalSemigroup_veryAmpleSemigroup
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3345. For any commutative ring k, k-scheme p : X -> Spec k, and p-ample invertible sheaf L, veryAmpleSemigroup k p L is a numerical semigroup."
+    - lean: Mathoverflow512531.veryAmpleSemigroup_subset_globallyGeneratedSemigroup
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3362. For any commutative ring k and invertible sheaf L, the very ample semigroup is contained in the finitely globally generated semigroup."
+    - lean: Mathoverflow512531.isNumericalSemigroup_globallyGeneratedSemigroup
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3370. For any commutative ring k and p-ample invertible sheaf L, globallyGeneratedSemigroup L is a numerical semigroup."
+    - lean: Mathoverflow512531.globallyGeneratedSemigroup_subset_effectiveSemigroup
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3387. Over a nonempty scheme X, globallyGeneratedSemigroup L <= effectiveSemigroup L for every invertible sheaf L."
+    - lean: Mathoverflow512531.isProper_of_isAmpleOver
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3415. Any scheme carrying a p-ample invertible sheaf over Spec k is proper over Spec k."
+    - lean: Mathoverflow512531.veryAmpleSemigroup_projectiveSpace
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3422. The Serre twisting sheaf O(1) on P^n_k has very ample semigroup equal to all of N."
+    - lean: Mathoverflow512531.veryAmpleSemigroup_fiberProduct_eq_inter
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3506. Product-intersection formula: over a field k, for separated k-schemes (X_1, L_1) and (X_2, L_2) with k-rational sections and invertible sheaves, the external tensor product L_1 \\boxtimes L_2 on X_1 x_k X_2 has very ample semigroup equal to the intersection of veryAmpleSemigroup k p_1 L_1 and veryAmpleSemigroup k p_2 L_2."
+    - lean: Mathoverflow512531.veryAmpleSemigroup_product_projectiveSpace
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3618. Higher-dimensional stabilization: for any integral proper k-scheme (X, L) over a field k with a k-rational point and p-ample L, the product (X x_k P^d_k, L \\boxtimes O(1)) stays integral, proper, and ample with the same very ample semigroup for every d : N."
+    - lean: Mathoverflow512531.veryAmpleSemigroup_spec_finite_eq_univ
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L3721. Dimension-zero rigidity: over any field k, for any nontrivial finite k-algebra A and any invertible sheaf L on Spec A, L is ample over Spec k and veryAmpleSemigroup k p L = Set.univ."
+    - lean: Mathoverflow512531.not_isIntegrallyClosed_semigroupSubalg
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L4350. Over any field k, the monomial semigroup ring k[S] is NOT integrally closed (so the affine curve Spec k[S] is singular and non-normal) whenever S .= N."
+    - lean: Mathoverflow512531.exists_pinchedCurve_family
+      source: "paper/mathoverflow_512531.pdf (Theorems 1.1 and 1.3; Section 4)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L5697. **Explicit two-chart pinched monomial curves and exact positivity-semigroup formulas.** Over any field k and for any two numerical semigroups S_1, S_2, the proper integral k-scheme X = Spec k[S_1] union_{Spec k[T, T^(-1)]} Spec k[S_2] glued via T |-> T^(-1) carries a k-rational point sigma, a nonempty affine open chart isomorphic to Spec k[S_2] (hence non-normal whenever S_2 .= N), and an ample invertible sheaf family L_a (a >= 1, with L_{a b} ~= L_a^{\\otimes b}) whose effective, finitely globally generated, and very ample semigroups are given by the exact combinatorial formulas in terms of pinchSlice S_1 S_2 a m and IsPinchVeryAmple S_1 S_2 a m."
+    - lean: Mathoverflow512531.exists_pinchedCurve_simultaneous_realization
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6190. **Simultaneous realization on explicit monomial-cusp rational curves.** For every field k and every numerical semigroup S, there exist a numerical semigroup S_2, a positive integer a, a proper integral k-scheme X (non-normal whenever S .= N) with a k-rational section sigma, and a p-ample invertible sheaf L on X satisfying veryAmpleSemigroup k p L = S and globallyGeneratedSemigroup L = S simultaneously."
+    - lean: Mathoverflow512531.realizable_veryAmpleSemigroup_iff
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6275. **Complete characterization of very ample semigroups (MathOverflow 512531).** Over any field k, a subset S subseteq N is the semigroup veryAmpleSemigroup k p L of a p-ample invertible sheaf L on an integral proper k-scheme p : X -> Spec k if and only if S is a numerical semigroup."
+    - lean: Mathoverflow512531.realizable_simultaneous_semigroup_iff
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6292. **Simultaneous realization of very ample and finitely globally generated semigroups.** Over any field k, a subset S subseteq N occurs simultaneously as veryAmpleSemigroup k p L = S and globallyGeneratedSemigroup L = S for an ample invertible sheaf L on an integral proper k-scheme X if and only if S is a numerical semigroup."
+    - lean: Mathoverflow512531.realizable_base_field_independent
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6310. **Base-field and characteristic independence.** For any two fields k_1 and k_2 (of arbitrary, possibly distinct characteristics and universes), the class of subsets S subseteq N realizable as veryAmpleSemigroup of an ample invertible sheaf on an integral proper scheme over k_1 coincides with the corresponding class over k_2."
+    - lean: Mathoverflow512531.exists_realization_product_projectiveSpace
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6324. **Realization on products with projective spaces of every dimension.** For every field k, every numerical semigroup S, and every d : N, there exists an integral proper curve C over k with an ample invertible sheaf L such that (C x_k P^d_k, L boxtimes O(1)) is an integral proper k-scheme with ample invertible sheaf realizing S."
+    - lean: Mathoverflow512531.cuspidalQuartic_degree_one_semigroups
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6347. **Degree-one non-ordinary realization and three-way positivity separation on the cuspidal quartic X_k(N, <3, 4>).** For every field k, on the single-cusp rational curve X_k(N, <3, 4>), the degree-1 ample invertible sheaf L_1 achieves the non-ordinary semigroup veryAmpleSemigroup k p L_1 = {0, 4} union {m | 7 <= m}, strictly contained in globallyGeneratedSemigroup L_1 = <3, 4>, strictly contained in effectiveSemigroup L_1 = N."
+    - lean: Mathoverflow512531.cuspidalQuartic_positivity_separation
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6385. **Sharp minimal-degree realization of <2, 5> and strict three-way positivity separation.** Over every field k, the degree-2 ample invertible sheaf L_2 on X_k(N, <3, 4>) satisfies veryAmpleSemigroup k p L_2 = <2, 5> ssubset globallyGeneratedSemigroup L_2 = {0} union {m | 2 <= m} ssubset effectiveSemigroup L_2 = N, whereas degree a = 1 never realizes <2, 5> on any pinched monomial curve X_k(S_1, S_2)."
+    - lean: Mathoverflow512531.minimal_simultaneous_two_five
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6415. **Sharp minimal-degree simultaneous realization of <2, 5>.** Over every field k, the degree-5 ample invertible sheaf L_5 on X_k(N, <4, 9, 10>) achieves veryAmpleSemigroup k p L_5 = globallyGeneratedSemigroup L_5 = <2, 5>, whereas no single-cusp curve X_k(N, S_2) and no degree 1 <= a <= 4 achieves simultaneous realization of <2, 5>."
+    - lean: Mathoverflow512531.isVeryAmpleDilate_mono
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6515. Monotonicity of toric very ampleness: if m1 * P is very ample and m1 <= m2, then m2 * P is very ample."
+    - lean: Mathoverflow512531.isVeryAmpleDilate_of_ge
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6671. Ewald-Wessels very-ampleness bound (1991), proved via finite modular pigeonhole: for every dimension d, every lattice polytope P in Z^d, and every integer m >= max 1 (d - 1), the dilate m * P is very ample."
+    - lean: Mathoverflow512531.polytopeVeryAmpleSemigroup_eq_univ_of_le_two
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6884. Every lattice polytope of ambient dimension d <= 2 has very-ample semigroup equal to all of N (m * P is very ample for every m >= 1)."
+    - lean: Mathoverflow512531.polytopeVeryAmpleSemigroup_eq_univ_of_isSmooth
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6894. Every smooth (Delzant) lattice polytope in any ambient dimension d has very-ample semigroup equal to all of N."
+    - lean: Mathoverflow512531.exists_ordinary_threshold_polytope
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L6906. Every lattice polytope P in Z^d has an ordinary numerical very-ample semigroup {0} union {m >= c} with threshold 1 <= c <= max 1 (d - 1)."
+    - lean: Mathoverflow512531.polytopeVeryAmpleSemigroup_terminalLatticeSimplex
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L7047. Exact very-ample semigroup of the terminal Reeve-type lattice simplex in Z^d for every d >= 3 and every 2 <= c <= d - 1: m * P is very ample if and only if m >= c, so polytopeVeryAmpleSemigroup (terminalLatticeSimplex d c) = {0} union {m : N | c <= m}."
+    - lean: Mathoverflow512531.realizable_normalToricSemigroup_dim_iff
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L7344. Complete classification of very-ample semigroups of full-dimensional lattice polytopes (normal projective toric varieties) in a fixed ambient dimension d: a subset S of N arises if and only if S = {0} union {m : N | c <= m} for some integer 1 <= c <= max 1 (d - 1)."
+    - lean: Mathoverflow512531.realizable_normalToricSemigroup_iff
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L7359. Complete classification of very-ample semigroups of full-dimensional lattice polytopes (normal projective toric varieties) across all dimensions: a subset S of N arises if and only if S is an ordinary numerical semigroup {0} union {m : N | c <= m} (c >= 1)."
+    - lean: Mathoverflow512531.normal_vs_nonnormal_toric_dichotomy
+      source: "paper/mathoverflow_512531.pdf (Theorem 1.4; Section 5)"
+      kind: theorem
+      note: "Mathoverflow512531.lean:L7380. **Normal projective toric versus general projective dichotomy.** For every field k."
