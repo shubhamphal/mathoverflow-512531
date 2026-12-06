@@ -1638,14 +1638,14 @@ private theorem chartToAway_bij (k : Type u) [CommRing k] (n : ℕ) (i : Fin (n 
   have htH (d : ℕ) (r : MvPolynomial (Fin (n + 1)) k) (hr : r.IsHomogeneous d) :
       toA (dh r) = mk ⟨d, ⟨r, hr⟩, ⟨X i ^ d, hpX d⟩, hmP d⟩ := val_injective _ (by
     conv_lhs => rw [as_sum r]
-    have hmon : ∀ m ∈ r.support, (toA (dh (monomial m (coeff m r)))).val =
-        Localization.mk (monomial m (coeff m r)) (⟨X i ^ d, hmP d⟩ : S) := fun m hm => by
+    have hmon : ∀ m ∈ r.support, (toA (dh (monomial m (r.coeff m)))).val =
+        Localization.mk (monomial m (r.coeff m)) (⟨X i ^ d, hmP d⟩ : S) := fun m hm => by
       have hw := hr (MvPolynomial.mem_support_iff.mp hm)
       simp only [Finsupp.weight_apply, Finsupp.sum, Pi.one_apply, smul_eq_mul, mul_one] at hw
       have hmd : ∑ j, m j = d := (Finset.sum_subset (Finset.subset_univ _) fun _ _ h =>
         Finsupp.notMem_support_iff.mp h).symm.trans hw
       conv_lhs => rw [monomial_eq, map_mul, map_mul]
-      have hC : toA (dh (C (coeff m r))) = awayBase k n (X i) (coeff m r) :=
+      have hC : toA (dh (C (r.coeff m))) = awayBase k n (X i) (r.coeff m) :=
         (congrArg toA (eval₂Hom_C _ _ _)).trans (eval₂Hom_C _ _ _)
       rw [hC, show
         toA (dh (m.prod fun j e => X j ^ e)) = ∏ j, projAwayCoord k n i j ^ m j by
@@ -1670,8 +1670,8 @@ private theorem chartToAway_bij (k : Type u) [CommRing k] (n : ℕ) (i : Fin (n 
             val_pow, projAwayCoord, Away.val_mk, Localization.mk_pow, Localization.mk_mul]
           exact congrArg (Localization.mk _) (Subtype.ext (by
             simp only [Submonoid.coe_mul, SubmonoidClass.coe_pow, pow_one, pow_add]))
-      rw [val_mul, show (awayBase k n (X i) (coeff m r)).val =
-        Localization.mk (C (coeff m r)) (1 : S) from rfl, hlp Finset.univ, Localization.mk_mul,
+      rw [val_mul, show (awayBase k n (X i) (r.coeff m)).val =
+        Localization.mk (C (r.coeff m)) (1 : S) from rfl, hlp Finset.univ, Localization.mk_mul,
         Localization.mk_eq_mk_iff, Localization.r_iff_exists]
       have hfp : (m.prod fun j e => (X j : MvPolynomial _ k) ^ e) = ∏ j, X j ^ m j :=
         Finset.prod_subset (Finset.subset_univ _) fun _ _ h => by
@@ -5905,7 +5905,7 @@ theorem exists_pinchedCurve_family (k : Type u) [Field k] (S₁ S₂ : Set ℕ)
     obtain ⟨pt⟩ := (PrimeSpectrum.instNonemptyOfNontrivial : Nonempty (Spec (.of R)))
     exact ⟨jW pt, pt, rfl⟩
   have _ : IsIntegral X := by
-    let Rc : ULift.{u} Bool → Type u := fun b => cond b.down A₂ A₁
+    let Rc : ULift.{u} Bool → Type u | ⟨false⟩ => A₁ | ⟨true⟩ => A₂
     let _ : ∀ b, CommRing (Rc b) := fun ⟨b⟩ => by cases b <;> dsimp [Rc] <;> infer_instance
     let _ : ∀ b, IsDomain (Rc b) := fun ⟨b⟩ => by cases b <;> dsimp [Rc] <;> infer_instance
     let fc : ∀ b, Spec (.of (Rc b)) ⟶ X | ⟨false⟩ => i₀ | ⟨true⟩ => i₁
@@ -6692,7 +6692,7 @@ theorem isVeryAmpleDilate_of_ge {d : ℕ} (P : LatticePolytope d) {m : ℕ}
   obtain ⟨S, w, hSP, hwp, hli, hys⟩ := cone_caratheodory P.pts v y hy
   have hcard : S.card ≤ d := by
     simpa [Module.finrank_fin_fun] using hli.fintype_card_le_finrank
-  let zf : Fin d → ℤ := ∑ u ∈ S, ⌊w u⌋.toNat • (u - v)
+  let zf : Fin d → ℤ := ∑ u ∈ S, (Int.floor (w u)).toNat • (u - v)
   let y₀ : Fin d → ℤ := y - zf
   let f₀ : (Fin d → ℤ) → ℚ := fun u => w u - ⌊w u⌋.toNat
   have hf₀ : ∀ u ∈ S, 0 ≤ f₀ u ∧ f₀ u < 1 := fun u hu => by
@@ -7195,7 +7195,7 @@ theorem polytopeVeryAmpleSemigroup_terminalLatticeSimplex {d c : ℕ}
         (∑ u ∈ P.pts, g u) ≤ c →
         (∀ i, (z i : ℚ) = ∑ u ∈ P.pts, g u * ((u i - v i : ℤ) : ℚ)) → z ∈ M := fun z g h0 hl hi =>
       AddSubmonoid.subset_closure ((memDilate_shift_iff P hv.1 c z).mpr ⟨g, h0, hl, hi⟩)
-    let zf : Fin d → ℤ := ∑ u ∈ P.pts, ⌊w u⌋.toNat • (u - v)
+    let zf : Fin d → ℤ := ∑ u ∈ P.pts, (Int.floor (w u)).toNat • (u - v)
     have hzf : zf ∈ M := M.sum_mem fun u hu => M.nsmul_mem
       (hgen (u - v) (fun t => if t = u then 1 else 0) (fun _ _ => by split_ifs <;> norm_num)
         (by simp only [Finset.sum_ite_eq', hu, if_true]; exact_mod_cast hcp)
